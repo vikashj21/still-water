@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Still Water</title>
+<meta name="theme-color" content="#123f46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Still">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and hushed: a pocket ritual that replaces the reflex to scroll
+   IDEA a lake at dawn you step out to; the sun is the breath, rising on the inhale and sinking into the water on the exhale
+   PICTURE layered lake scene on top of every screen; the sun and its reflection carry each practice
+   COLOUR deep lake teal ground, dawn peach sky, coral sun as the one accent; night: ink water and a pale moon
+   TYPE Fraunces for titles and big words, Figtree for everything else
+   LAYOUT phone column: scene band on top (38% home, 46% in practice), panel below; on wide screens the column centres */
+:root{color-scheme:dark;--bg:#123f46;--ink:#f7efe7;--mut:#b9d6d2;--card:#1a4d55;--edge:#2b6169;--acc:#ff8a65;--acc-ink:#2a120a;--sky1:#f0ad94;--sky2:#ffe1c2;--far:#e0a08f;--mid:#9c7f84;--near:#2c6a6e;--w1:#1f5d65;--w2:#123f46;--sun:#ff7a59;--glow:#ffd0a8;--rip:#ffe1c2}
+:root[data-theme=dark]{--bg:#06171c;--ink:#eef2ee;--mut:#9fbcbc;--card:#0d262c;--edge:#1d3e45;--acc:#ff8a65;--sky1:#06161d;--sky2:#1b3b48;--far:#22414c;--mid:#18333b;--near:#0e2a31;--w1:#0d2c33;--w2:#06171c;--sun:#f3ead6;--glow:#9fb7c0;--rip:#cfdde0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#06171c;--ink:#eef2ee;--mut:#9fbcbc;--card:#0d262c;--edge:#1d3e45;--sky1:#06161d;--sky2:#1b3b48;--far:#22414c;--mid:#18333b;--near:#0e2a31;--w1:#0d2c33;--w2:#06171c;--sun:#f3ead6;--glow:#9fb7c0;--rip:#cfdde0}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{height:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:var(--sh,38%) minmax(0,1fr);transition:grid-template-rows .6s ease}
+#app.p{--sh:46%}#app.lg{--sh:24%}
+.scene{position:relative;overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sunmove{transition:transform 1s ease-in-out}
+.hello{position:absolute;left:max(20px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 18px);right:110px;color:#2a1810}
+:root[data-theme=dark] .hello{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hello{color:var(--ink)}}
+h1,h2,.big{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:34px}
+.hello p{margin:4px 0 0;font-size:15px;opacity:.8}
+.back{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;border-radius:22px;border:0;background:rgb(0 0 0 / .28);color:#fff;font-size:22px;display:none;place-items:center;cursor:pointer}
+#app.p .back,#app.lg .back{display:grid}#app.p .hello,#app.lg .hello{display:none}
+.snd{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 10px);height:36px;padding:0 12px;border-radius:18px;border:0;background:rgb(0 0 0 / .22);color:#fff;font:500 13px Figtree,sans-serif;cursor:pointer}
+.panel{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px max(18px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.view{display:none}.view.on{display:block}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.urge{display:block;width:100%;text-align:left;border:0;border-radius:20px;background:var(--acc);color:var(--acc-ink);padding:18px 20px;cursor:pointer}
+.urge b{display:block;font:400 26px/1.1 Fraunces,Georgia,serif;letter-spacing:-.02em}
+.urge span{font-size:15px}
+.urge:active,.card:active,.btn:active,.chip:active{transform:scale(.98)}
+.lbl{color:var(--mut);font-size:14px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{border:1px solid var(--edge);background:var(--card);border-radius:16px;padding:14px;text-align:left;cursor:pointer;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;position:relative}
+.card b{font:400 20px/1.1 Fraunces,Georgia,serif}
+.card span{color:var(--mut);font-size:14px;line-height:1.3}
+.card i{position:absolute;right:8px;top:-9px;font-style:normal;font-size:12px;font-weight:700;background:var(--acc);color:var(--acc-ink);border-radius:10px;padding:2px 8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:22px;border-top:1px solid var(--edge);padding-top:16px}
+.stats div{font-size:13px;color:var(--mut)}
+.stats b{display:block;font:400 28px/1 Fraunces,Georgia,serif;color:var(--ink);margin-bottom:4px}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;padding:14px 0;cursor:pointer;font-size:14px}
+#stepTitle{font-size:clamp(28px,8vw,36px)}
+#stepSub{color:var(--mut);margin:10px 0 0;font-size:17px;max-width:34em}
+.big{font-size:64px;font-variant-numeric:tabular-nums;margin:18px 0 4px}
+.phase{font:400 30px/1.1 Fraunces,Georgia,serif;margin-top:16px}
+.ctl{margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:10px 16px;border-radius:22px;border:1px solid var(--edge);background:var(--card);cursor:pointer;font-size:16px}
+.chip.sel{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:10px;align-items:center;margin-top:22px;flex-wrap:wrap}
+.btn{min-height:48px;padding:12px 22px;border-radius:24px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--edge);font-weight:500}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots span{width:7px;height:7px;border-radius:4px;background:var(--edge)}.dots span.on{background:var(--acc)}
+input[type=text]{width:100%;font:16px Figtree,sans-serif;padding:14px 16px;border-radius:14px;border:1px solid var(--edge);background:var(--card);color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--mut),var(--acc))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:15px;background:var(--ink);margin-top:-11px;border:3px solid var(--bg)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--mut),var(--acc))}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:15px;background:var(--ink);border:3px solid var(--bg)}
+.sum{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px;margin-top:16px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.figs div{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px;font-size:13px;color:var(--mut)}
+.figs b{display:block;font:400 32px/1 Fraunces,Georgia,serif;color:var(--ink);margin-bottom:6px;white-space:nowrap}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.days span{aspect-ratio:1;border-radius:4px;background:var(--card);border:1px solid var(--edge)}
+.days .d1{background:var(--mut);border-color:var(--mut)}.days .d2{background:var(--acc);border-color:var(--acc)}
+.bars div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars s{display:block;height:10px;border-radius:5px;background:var(--acc);text-decoration:none}
+.bars em{font-style:normal;text-align:right;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}
+ol.setup{padding-left:1.2em;margin:8px 0}ol.setup li{margin:8px 0}
+code{overflow-wrap:anywhere;background:var(--card);padding:2px 6px;border-radius:6px;font-size:14px}
+ul.int{list-style:none;padding:0;margin:0}ul.int li{padding:10px 0;border-bottom:1px solid var(--edge)}ul.int small{display:block;color:var(--mut)}
+.still #app .panel{opacity:.55;transition:opacity 2s}
+@media (prefers-reduced-motion:reduce){.sunmove{transition:none!important}#app{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="scene">
+    <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A lake at dawn with the sun over the hills">
+      <defs>
+        <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+        <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--w1)"/><stop offset="1" stop-color="var(--w2)"/></linearGradient>
+        <radialGradient id="gg"><stop offset="0" stop-color="var(--glow)" stop-opacity=".7"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
+        <clipPath id="cw"><rect x="0" y="200" width="400" height="60"/></clipPath>
+        <clipPath id="cs"><rect x="0" y="0" width="400" height="200"/></clipPath>
+        <path id="rp" d="M0 0h18" stroke="var(--rip)" stroke-width="1.2" stroke-linecap="round"/>
+      </defs>
+      <rect width="400" height="200" fill="url(#gs)"/>
+      <g clip-path="url(#cs)"><g id="sun" class="sunmove">
+        <circle cx="282" cy="140" r="70" fill="url(#gg)"/>
+        <circle cx="282" cy="140" r="28" fill="var(--sun)"/>
+      </g></g>
+      <path d="M0 168 C40 150 70 146 110 160 S170 150 210 140 S290 148 330 158 S380 150 400 152 V200 H0Z" fill="var(--far)"/>
+      <path d="M0 184 C30 176 60 170 96 178 S150 186 186 176 S236 166 262 176 S330 188 400 178 V200 H0Z" fill="var(--mid)"/>
+      <path d="M-10 200 C20 190 50 188 80 194 S120 186 150 196 L160 200Z M300 200 C320 186 352 182 380 188 S400 192 410 194 V200Z" fill="var(--near)"/>
+      <rect y="200" width="400" height="60" fill="url(#gw)"/>
+      <g clip-path="url(#cw)" opacity=".75"><g id="refl" class="sunmove">
+        <rect x="258" y="204" width="48" height="4" rx="2" fill="var(--sun)"/><rect x="263" y="212" width="38" height="4" rx="2" fill="var(--sun)"/><rect x="267" y="221" width="30" height="3.5" rx="1.75" fill="var(--sun)"/><rect x="271" y="230" width="22" height="3" rx="1.5" fill="var(--sun)"/><rect x="275" y="239" width="14" height="3" rx="1.5" fill="var(--sun)"/><rect x="278" y="248" width="8" height="2.5" rx="1.25" fill="var(--sun)"/>
+      </g></g>
+      <g id="rips"></g>
+    </svg>
+    <div class="hello"><h1 id="greet">Good morning</h1><p id="today"></p></div>
+    <button class="back" id="back" aria-label="Back home">&#8592;</button>
+    <button class="snd" id="snd" aria-pressed="true">Sound on</button>
+  </div>
+
+  <div class="panel" id="panel">
+    <section class="view on" id="vHome">
+      <button class="urge" data-go="urge"><b>I&#8217;m about to scroll</b><span>Ride the urge out for 90 seconds instead</span></button>
+      <div class="lbl">For right now</div>
+      <div class="grid" id="cards"></div>
+      <div class="stats" id="stats"></div>
+      <button class="link" data-go="log">Your log, and how to make this replace the feeds</button>
+    </section>
+
+    <section class="view" id="vStep">
+      <h2 id="stepTitle"></h2>
+      <p id="stepSub"></p>
+      <div class="ctl" id="ctl"></div>
+      <div class="row"><button class="btn" id="next">Next</button><div class="dots" id="dots"></div></div>
+    </section>
+
+    <section class="view" id="vLog"></section>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='still.v1';
+let db={ev:[],snd:true};
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.ev))db=Object.assign(db,j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+/* ripples */
+{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;let h='';for(let i=0;i<26;i++){const y=206+r()*50,x=r()*390,w=.4+r()*1.2;h+=`<use href="#rp" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${w.toFixed(2)} 1)" opacity="${(.15+r()*.35).toFixed(2)}"/>`}$('#rips').innerHTML=h}
+
+/* sun: y offset in scene units, mirrored in the water */
+const sunEl=$('#sun'),refEl=$('#refl');
+const UP=-75,REST=0,DOWN=85;
+refEl.style.transformOrigin='282px 200px';
+const sun=(y,secs)=>{const k=Math.max(0,Math.min(1,(DOWN-y)/(DOWN-UP)));for(const el of[sunEl,refEl]){el.style.transitionDuration=(secs||1)+'s';el.style.transitionProperty='transform,opacity'}sunEl.style.transform=`translateY(${y}px)`;refEl.style.transform=`scale(${(.5+.7*k).toFixed(2)},${(.3+1.2*k).toFixed(2)})`;refEl.style.opacity=Math.max(0,Math.min(1,(30-y)/(30-UP))).toFixed(2)};
+
+/* sound */
+let ac=null;
+const tone=(f,d=1.6,v=.08)=>{if(!db.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}};
+const chime=()=>{tone(528,2.4,.1);setTimeout(()=>tone(792,2.6,.07),180)};
+const sndBtn=$('#snd');
+const paintSnd=()=>{sndBtn.textContent=db.snd?'Sound on':'Sound off';sndBtn.setAttribute('aria-pressed',db.snd)};
+sndBtn.onclick=()=>{db.snd=!db.snd;save();paintSnd();if(db.snd)tone(660,.6,.05)};paintSnd();
+
+let lock=null;
+const wake=async on=>{try{if(on&&!lock&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');if(!on&&lock){await lock.release();lock=null}}catch(e){lock=null}};
+
+/* breathing patterns: [label, seconds, sun position] */
+const PAT={
+  sigh:{n:'Cyclic sigh',d:'Two inhales, one long exhale. The quickest way down.',ph:[['Breathe in',2,-50],['Sip in a little more',1,UP],['Long slow exhale',6,DOWN]]},
+  box:{n:'Box 4·4·4·4',d:'Even and steady. Good for focus.',ph:[['Breathe in',4,UP],['Hold',4,UP],['Breathe out',4,DOWN],['Hold',4,DOWN]]},
+  slow:{n:'Slow 5½',d:'In and out for 5½ seconds each. Balancing.',ph:[['Breathe in',5.5,UP],['Breathe out',5.5,DOWN]]},
+  wind:{n:'4·7·8',d:'Long hold, longer exhale. For winding down.',ph:[['Breathe in',4,UP],['Hold',7,UP],['Breathe out',8,DOWN]]}
+};
+const cyc=p=>PAT[p].ph.reduce((a,x)=>a+x[1],0);
+const NEED={'A break':'Take the break for real: stand up, stretch, look out of a window for one minute.','Something new':'Find three things around you that you have never noticed before.','Connection':'Message one person directly instead of watching many.','To avoid something':'Name the thing you are avoiding, then do only its first two minutes.','Information':'Pick one time later today for news. Check it then, once.','Pure habit':'Put the phone face down and take three slow breaths.'};
+
+/* practices are lists of steps */
+const P={
+  urge:{n:'Urge surf',k:'urge',steps:[
+    {t:'Which app was pulling you?',s:'No judgement. Just notice it.',type:'chips',key:'app',opts:['Instagram','LinkedIn','YouTube','News','Something else']},
+    {t:'How strong is the urge?',s:'1 is a faint itch, 10 is your thumb already moving.',type:'slider',key:'b'},
+    {t:'What are you actually hoping to get?',s:'Feeds promise one of these and rarely deliver it.',type:'chips',key:'need',opts:Object.keys(NEED)},
+    {t:'Ride the wave',s:'An urge rises, peaks and passes in about a minute and a half, if you just watch it. Find where it sits: hands, chest, jaw. Breathe around it.',type:'timer',secs:90,sun:'wave'},
+    {t:'How strong is it now?',s:'Whatever the number, you just watched an urge instead of obeying it.',type:'slider',key:'a'},
+    {type:'end',t:a=>`Urge surfed: ${a.b} to ${a.a}`,s:a=>NEED[a.need]||'',more:['still','Do nothing for 2 minutes']}
+  ]},
+  morning:{n:'Morning reset',k:'morning',min:6,steps:[
+    {t:'Before any feed',s:'You opened this instead of the news or Instagram. That is the hard part done. Sit up, feet on the floor.',type:'tap',btn:'I’m here'},
+    {t:'Five slow breaths',s:'Watch the sun rise as you breathe in and sink as you breathe out.',type:'breath',pat:'slow',rounds:5},
+    {t:'Check in with your body',s:'Feel your feet, the weight of your legs, your shoulders. Notice the air temperature. Nothing to fix.',type:'timer',secs:60},
+    {t:'One intention for today',s:'Not a task. How do you want to show up?',type:'input',key:'note',ph:'e.g. Listen fully before I answer'},
+    {t:'One minute of nothing',s:'Look out of a window or at the ceiling. Let your mind wander wherever it goes.',type:'timer',secs:60,sun:'up'},
+    {type:'end',t:'Morning set',s:a=>a.note?`Today: “${a.note}”. Try to keep the feeds closed until after your first real task.`:'Try to keep the feeds closed until after your first real task.'}
+  ]},
+  travel:{n:'On the move',k:'travel',min:4,steps:[
+    {t:'Five things you can see',s:'Look up from the phone. Name them silently, slowly. Keep an ear out for your stop.',type:'tap',btn:'Seen five'},
+    {t:'Four things you can hear',s:'Near ones, far ones, the rhythm of the train or road.',type:'tap',btn:'Heard four'},
+    {t:'Three things touching you',s:'The seat, your clothes, the floor under your feet.',type:'tap',btn:'Felt three'},
+    {t:'Two things you can smell',s:'Or one, or none. Just look for them.',type:'tap',btn:'Done'},
+    {t:'Window gazing',s:'Pick a point far away. Let the scenery slide past without following it. If you are standing, feel your balance shift.',type:'timer',secs:120},
+    {t:'Noting',s:'Silently label whatever takes your attention: “hearing”, “seeing”, “thinking”. Label it, let it go.',type:'timer',secs:60},
+    {type:'end',t:'Arrived, a little more',s:'You spent a commute in the world instead of in a feed.'}
+  ]},
+  stress:{n:'Stressed',k:'stress',min:3,steps:[
+    {t:'Stop',s:'Put the phone down on your lap for a moment. Drop your shoulders. Unclench your jaw.',type:'tap',btn:'Done'},
+    {t:'Five cyclic sighs',s:'Two inhales through the nose, then one long exhale through the mouth.',type:'breath',pat:'sigh',rounds:5},
+    {t:'Name what you feel',s:'Putting a word on a feeling takes some of its heat away.',type:'chips',key:'feel',opts:['Anxious','Overwhelmed','Angry','Sad','Tired','Restless','Not sure']},
+    {t:a=>`Where does “${(a.feel||'it').toLowerCase()}” sit?`,s:'Chest, stomach, throat, head? Rest your attention there and breathe slowly into it.',type:'timer',secs:45},
+    {t:'One small next step',s:'The smallest useful thing. Not the whole problem.',type:'input',key:'note',ph:'e.g. Reply to just one email'},
+    {type:'end',t:'A little steadier',s:a=>a.note?`Next: ${a.note}. Only that.`:'Take the next step slowly.'}
+  ]},
+  breathe:{n:'Breathe',k:'breathe',steps:[
+    {t:'Pick a breath',s:'',type:'chips',key:'pat',opts:Object.keys(PAT),lab:k=>PAT[k].n,desc:true},
+    {t:'For how long?',s:'',type:'chips',key:'len',opts:['1','3','5'],lab:k=>k+' min'},
+    {t:a=>PAT[a.pat].n,s:a=>PAT[a.pat].d,type:'breath'},
+    {type:'end',t:'Breathed',s:'Notice how your body feels compared to a few minutes ago.'}
+  ]},
+  still:{n:'Do nothing',k:'still',steps:[
+    {t:'Do nothing until the sun sets',s:'No reading, no tasks, no podcast. Boredom is the point: it is where the mind starts to wander and settle.',type:'chips',key:'len',opts:['2','5','10'],lab:k=>k+' minutes'},
+    {t:'Nothing to do',s:'Look at something far away, or close your eyes. If you notice a thought, let it drift past like the light on the water.',type:'timer',secs:a=>a.len*60,sun:'set',dim:true},
+    {type:'end',t:a=>`${a.len} minutes of nothing`,s:'That restless itch you might have felt is the feed habit loosening.'}
+  ]}
+};
+const CARDS=[['morning','Morning reset','6 min, before any feed'],['travel','On the move','Grounding for commutes'],['stress','Stressed','Cyclic sighs, name it'],['breathe','Breathe','Four patterns, 1 to 5 min'],['still','Do nothing','2 to 10 min of boredom'],['log','Your log','Urges surfed, patterns']];
+
+/* home */
+const hr=new Date().getHours();
+$('#greet').textContent=hr<5?'Still night':hr<12?'Good morning':hr<17?'Good afternoon':hr<22?'Good evening':'Late evening';
+$('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+const now=hr>=5&&hr<11?'morning':hr>=21||hr<5?'still':'';
+const week=()=>db.ev.filter(e=>e.t>Date.now()-7*864e5);
+const streak=()=>{const s=new Set(db.ev.map(e=>dayKey(e.t)));let n=0,d=new Date();if(!s.has(dayKey(d)))d.setDate(d.getDate()-1);while(s.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n};
+const stillMin=ev=>ev.reduce((a,e)=>a+(e.min||0),0);
+const home=()=>{
+  $('#cards').innerHTML=CARDS.map(([k,n,d])=>`<button class="card" data-go="${k}">${k===now?'<i>Now</i>':''}<b>${n}</b><span>${d}</span></button>`).join('');
+  const w=week();
+  $('#stats').innerHTML=`<div><b>${w.filter(e=>e.k==='urge').length}</b>urges surfed this week</div><div><b>${Math.round(stillMin(w))}</b>minutes practised this week</div><div><b>${streak()}</b>day streak</div>`;
+};
+
+/* step runner */
+let cur=null,tick=null,bt=null;
+const stop=()=>{clearInterval(tick);clearTimeout(bt);tick=bt=null;document.body.classList.remove('still')};
+const val=(v,a)=>typeof v==='function'?v(a):v;
+const show=v=>{for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);$('#panel').scrollTop=0};
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+const start=k=>{stop();cur={k,p:P[k],i:0,a:{},t0:Date.now()};$('#app').className='p';show('vStep');wake(true);step()};
+const advance=()=>{stop();cur.i++;step()};
+const step=()=>{
+  const p=cur.p,s=p.steps[cur.i],a=cur.a,ctl=$('#ctl'),nx=$('#next');
+  $('#stepTitle').textContent=val(s.t,a);$('#stepSub').textContent=val(s.s,a)||'';
+  $('#dots').innerHTML=p.steps.map((_,i)=>`<span class="${i<=cur.i?'on':''}"></span>`).join('');
+  ctl.innerHTML='';nx.style.display='';nx.textContent='Next';nx.onclick=advance;
+  if(s.type==='tap'){sun(REST,1.5);nx.textContent=s.btn||'Next'}
+  else if(s.type==='chips'){
+    sun(REST,1.5);nx.style.display='none';
+    ctl.innerHTML=`<div class="chips">${s.opts.map(o=>`<button class="chip" data-v="${esc(o)}">${esc(s.lab?s.lab(o):o)}</button>`).join('')}</div>`+(s.desc?`<div class="note" style="margin-top:12px">${s.opts.map(o=>`<div><b>${esc(PAT[o].n)}</b>: ${esc(PAT[o].d)}</div>`).join('')}</div>`:'');
+    for(const b of ctl.querySelectorAll('.chip'))b.onclick=()=>{b.classList.add('sel');a[s.key]=b.dataset.v;tone(660,.5,.04);setTimeout(advance,220)};
+  }
+  else if(s.type==='slider'){
+    sun(REST,1.5);a[s.key]=a[s.key]||(s.key==='a'?Math.max(1,(a.b||6)-2):6);
+    ctl.innerHTML=`<div class="big" id="sv">${a[s.key]}</div><input type="range" id="sl" min="1" max="10" step="1" value="${a[s.key]}" aria-label="Urge strength">`;
+    $('#sl').oninput=e=>{a[s.key]=+e.target.value;$('#sv').textContent=a[s.key]};
+  }
+  else if(s.type==='input'){
+    sun(REST,1.5);
+    ctl.innerHTML=`<input type="text" id="tx" maxlength="120" placeholder="${esc(s.ph||'')}" autocomplete="off" enterkeyhint="done">`;
+    const tx=$('#tx');tx.value=a[s.key]||'';tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();nx.click()}};
+    nx.onclick=()=>{a[s.key]=tx.value.trim();tx.blur();advance()};nx.textContent='Save';
+  }
+  else if(s.type==='timer'){
+    const secs=val(s.secs,a),end=Date.now()+secs*1000;
+    nx.textContent='Skip';if(s.dim)document.body.classList.add('still');
+    ctl.innerHTML=`<div class="big" id="cd">${fmt(secs)}</div>`;
+    if(s.sun==='wave'){sun(UP,secs/2);bt=setTimeout(()=>sun(DOWN,secs/2),secs*500)}
+    else if(s.sun==='set'){sun(-20,1.5);bt=setTimeout(()=>sun(DOWN+10,secs-2),1600)}
+    else if(s.sun==='up')sun(UP,secs);
+    else sun(-20,4);
+    tick=setInterval(()=>{const left=(end-Date.now())/1000;$('#cd').textContent=fmt(left);if(left<=0){chime();advance()}},250);
+  }
+  else if(s.type==='breath'){
+    const pat=PAT[s.pat||a.pat],c=cyc(s.pat||a.pat),rounds=s.rounds||Math.max(1,Math.round(a.len*60/c));
+    let r=0,ph=0,pend=0;nx.textContent='Skip';
+    ctl.innerHTML=`<div class="phase" id="pl"></div><div class="big" id="pc"></div><div class="note" id="pr"></div>`;
+    sun(DOWN,1.2);
+    const go=()=>{
+      if(ph>=pat.ph.length){ph=0;r++}
+      if(r>=rounds){chime();advance();return}
+      const [l,d,y]=pat.ph[ph];sun(y,d);tone(y===UP||y<0?440:330,Math.min(d,2.5),.035);
+      $('#pl').textContent=l;$('#pr').textContent=`Breath ${r+1} of ${rounds}`;pend=Date.now()+d*1000;ph++;
+      bt=setTimeout(go,d*1000);
+    };
+    bt=setTimeout(go,1300);
+    tick=setInterval(()=>{const l=Math.ceil((pend-Date.now())/1000);$('#pc').textContent=pend&&l>0?l:''},200);
+  }
+  else if(s.type==='end'){
+    sun(-30,2);nx.textContent='Back home';nx.onclick=()=>go('');
+    const e={t:Date.now(),k:p.k,min:+((Date.now()-cur.t0)/6e4).toFixed(1)};
+    for(const f of['app','need','b','a','feel','note'])if(a[f]!=null&&a[f]!=='')e[f]=a[f];
+    db.ev.push(e);if(db.ev.length>3000)db.ev=db.ev.slice(-3000);save();wake(false);
+    if(s.more){ctl.innerHTML=`<button class="btn ghost" id="more">${esc(s.more[1])}</button>`;$('#more').onclick=()=>go(s.more[0])}
+  }
+};
+
+/* log */
+const SAMPLE=[{k:'urge',app:'Instagram',need:'A break',b:8,a:3},{k:'urge',app:'LinkedIn',need:'Pure habit',b:6,a:2},{k:'urge',app:'News',need:'Information',b:7,a:4},{k:'morning',note:'Listen fully before I answer'},{k:'still',min:5}];
+const bars=(ev,f)=>{const c={};for(const e of ev)if(e[f])c[e[f]]=(c[e[f]]||0)+1;const r=Object.entries(c).sort((x,y)=>y[1]-x[1]),m=r.length?r[0][1]:1;return r.length?`<div class="bars">${r.map(([k,n])=>`<div><span>${esc(k)}</span><s style="width:${n/m*100}%"></s><em>${n}</em></div>`).join('')}</div>`:'<p class="note">Nothing yet.</p>'};
+const logView=()=>{
+  const real=db.ev.length>0,ev=real?db.ev:SAMPLE.map((e,i)=>Object.assign({t:Date.now()-i*864e5},e));
+  const ur=ev.filter(e=>e.k==='urge'),drop=ur.length?(ur.reduce((x,e)=>x+(e.b-e.a),0)/ur.length).toFixed(1):'0';
+  const byDay={};for(const e of ev){const d=dayKey(e.t);byDay[d]=Math.max(byDay[d]||0,e.k==='urge'?2:1)}
+  let cells='';for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=byDay[dayKey(d)]||0;cells+=`<span class="${v?'d'+v:''}" title="${d.toDateString()}"></span>`}
+  const ints=ev.filter(e=>e.note).slice(-5).reverse();
+  const url=location.href.split('#')[0]+'#urge';
+  $('#vLog').innerHTML=`<h2 style="font-size:34px">Your log</h2>
+  ${real?'':'<p class="note">Example entries. Your own appear after your first session and stay only on this phone.</p>'}
+  <div class="figs"><div><b>${ur.length}</b>urges surfed</div><div><b>&minus;${drop}</b>average drop in urge strength</div><div><b>${Math.round(stillMin(ev))}</b>minutes practised</div><div><b>${Object.keys(byDay).length}</b>days with practice</div></div>
+  <div class="lbl">Last 4 weeks: coral marks a day you surfed an urge</div><div class="days">${cells}</div>
+  <div class="lbl">What pulls you</div>${bars(ur,'app')}
+  <div class="lbl">What you were really after</div>${bars(ur,'need')}
+  <div class="lbl">Recent intentions and next steps</div>${ints.length?`<ul class="int">${ints.map(e=>`<li>${esc(e.note)}<small>${new Date(e.t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</small></li>`).join('')}</ul>`:'<p class="note">None yet.</p>'}
+  <div class="sum"><h2 style="font-size:24px">Make this replace the feeds</h2>
+  <ol class="setup">
+  <li>In Safari: Share &rarr; <b>Add to Home Screen</b>. Put Still where Instagram used to be.</li>
+  <li>Move Instagram, LinkedIn, YouTube and news apps off the first screen, into a folder on the last page.</li>
+  <li>Shortcuts app &rarr; Automation &rarr; New &rarr; <b>App</b> &rarr; choose those apps &rarr; <b>Is Opened</b>, Run Immediately &rarr; action <b>Open URLs</b> with:<br><code id="u">${esc(url)}</code> <button class="chip" id="cp" style="margin-top:8px">Copy link</button><br>Every time you open a feed, the urge surf opens on top. Finish it, then decide.</li>
+  <li>Screen Time &rarr; App Limits: 15 minutes a day for Social and News.</li>
+  </ol></div>
+  <div class="row"><button class="btn ghost" id="wipe">Erase my log</button><span class="note" id="wmsg"></span></div>`;
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#cp').textContent='Copied'}catch(e){$('#cp').textContent='Select the link and copy it'}};
+  let armed=false;$('#wipe').onclick=()=>{if(!real)return;if(!armed){armed=true;$('#wipe').textContent='Tap again to erase everything';return}db.ev=[];save();logView()};
+};
+
+/* routing on #name, so a Shortcut can open straight into #urge */
+const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
+const route=()=>{
+  stop();const h=location.hash.slice(1);
+  if(P[h])return start(h);
+  wake(false);
+  if(h==='log'){$('#app').className='lg';show('vLog');logView();sun(-30,2);return}
+  $('#app').className='';show('vHome');home();sun(hr>=21||hr<5?40:hr<9?20:-30,2);
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+$('#back').onclick=()=>go('');
+addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur&&location.hash.slice(1)===cur.k)wake(true)});
+route();
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>

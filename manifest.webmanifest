@@ -1,0 +1,14 @@
+{
+  "name": "Still Water",
+  "short_name": "Still",
+  "description": "Surf the urge to scroll. Breathe, ground yourself, and practise doing nothing.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#123f46",
+  "theme_color": "#123f46",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
