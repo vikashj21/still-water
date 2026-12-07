@@ -100,6 +100,56 @@ ul.int{list-style:none;padding:0;margin:0}ul.int li{padding:10px 0;border-bottom
 .fstrip:active{transform:scale(.98)}
 .wk{display:flex;gap:6px}.wk span{flex:1;height:8px;border-radius:4px;background:var(--edge)}.wk span.on{background:var(--mut)}
 #vHome .fstrip{padding:20px 18px;margin-top:12px}#vHome .fstrip b{font-size:26px}
+div.fstrip{cursor:default}
+/* history */
+.per{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.nav{display:flex;align-items:center;gap:8px}.nav b{font-weight:500;min-width:7.5em;text-align:center}
+.nav .chip{width:44px;padding:0;font-size:22px;line-height:1}.nav .chip:disabled{opacity:.3}
+.story p{margin:0;font:400 19px/1.45 Fraunces,Georgia,serif}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.tiles div{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.tiles small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.tiles b{font:400 28px/1.1 Fraunces,Georgia,serif;white-space:nowrap}
+.tiles span{font-size:13px;color:var(--mut)}.tiles em{font-style:normal;font-size:12px;color:var(--mut);opacity:.8}
+.dd>div{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.4em 2.4em;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--edge);font-size:14px}
+.dd .hd{color:var(--mut);font-size:12px;padding-top:0}.dd .hd span:nth-child(n+3){text-align:center}
+.dd>div>span:nth-child(n+3){text-align:center}
+.dd .fut{opacity:.35}.dd .td>span:first-child{font-weight:700}
+.sb{display:flex;align-items:center;gap:8px}.sb s{display:block;height:10px;border-radius:5px;background:var(--acc);text-decoration:none;min-width:0}.sb em{font-style:normal;color:var(--mut);font-size:13px;white-space:nowrap}
+.gt{font-style:normal;font-size:12px;font-weight:700;border-radius:8px;padding:2px 7px}
+.gt.go{background:var(--acc);color:var(--acc-ink)}.gt.rest{background:var(--mut);color:var(--bg)}.gt.skip{box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--mut)}
+.md{display:inline-block;width:9px;height:9px;border-radius:5px;background:var(--mut)}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.mcal b{font:500 12px Figtree,sans-serif;color:var(--mut);text-align:center}
+.mc{position:relative;aspect-ratio:1;border-radius:9px;background:var(--card);border:1px solid var(--edge);overflow:hidden}
+.mc::before{content:'';position:absolute;inset:0;background:var(--acc);opacity:var(--o,0)}
+.mc>span{position:absolute;top:3px;left:5px;font-size:11px}
+.mc p{position:absolute;left:4px;right:4px;bottom:4px;margin:0;display:flex;gap:3px;align-items:center}
+.mc.fut{opacity:.3}.mc.td{outline:2px solid var(--ink);outline-offset:1px}
+.gk{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--ink)}
+.gk.rest{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}.gk.skip{background:transparent;position:relative}
+.gk.skip::before,.gk.skip::after{content:'';position:absolute;left:4px;top:-1px;width:1.5px;height:11px;background:var(--ink);transform:rotate(45deg)}.gk.skip::after{transform:rotate(-45deg)}
+.mc .md{width:7px;height:7px}
+details summary{cursor:pointer;list-style-position:inside}
+.legend i.gk{width:10px;height:10px;border-radius:2px;background:var(--ink)}.legend i.gk.rest,.legend i.gk.skip{background:transparent}
+.legend i.md{width:10px;height:10px;border-radius:5px;background:var(--mut)}
+.gh{display:block;width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.seg button{min-height:44px;border-radius:14px;border:1px solid var(--edge);background:transparent;font-size:15px;cursor:pointer}
+.seg button:active{transform:scale(.97)}
+.seg .sel.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.seg .sel.rest{background:var(--mut);border-color:var(--mut);color:var(--bg);font-weight:700}
+.seg .sel.skip{background:var(--edge);color:var(--ink);font-weight:700}
+.wk span.go,.cal .go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.wk span.rest,.cal .rest{background:var(--mut);border-color:var(--mut);color:var(--bg)}
+.wk span.skip,.cal .skip{background:transparent;box-shadow:inset 0 0 0 1.5px var(--acc);opacity:.6}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal b{font:500 12px Figtree,sans-serif;color:var(--mut);text-align:center}
+.cal button{aspect-ratio:1;border-radius:10px;border:1px solid var(--edge);background:var(--card);font-size:13px;cursor:pointer;padding:0}
+.cal button:disabled{opacity:.25;cursor:default}
+.cal .td{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:var(--edge)}
 .fstrip .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .fstrip b{display:block;font:400 22px/1.15 Fraunces,Georgia,serif}
 .fstrip span{color:var(--mut);font-size:14px}
@@ -168,15 +218,18 @@ ul.int{list-style:none;padding:0;margin:0}ul.int li{padding:10px 0;border-bottom
       <button class="urge" data-go="urge"><b>I&#8217;m about to scroll</b><span>Ride the urge out for 90 seconds instead</span></button>
       <button class="fstrip" id="fstrip" data-go="focus"></button>
       <button class="fstrip" id="cstrip" data-go="calm"></button>
-      <button class="link" data-go="log">Your log, and how to make this replace the feeds</button>
+      <div class="fstrip" id="gstrip"></div>
+      <button class="link" data-go="log">History: your week and month at a glance</button>
     </section>
+
+    <section class="view" id="vGym"></section>
 
     <section class="view" id="vCalm">
       <h2 class="ttl">Breathe &amp; reset</h2>
       <p class="sub">Short practices for right now. Each one takes a few minutes.</p>
       <div class="grid" id="cards" style="margin-top:20px"></div>
       <div class="stats" id="stats"></div>
-      <button class="link" data-go="log">Your log</button>
+      <button class="link" data-go="log">History</button>
     </section>
 
     <section class="view" id="vStep">
@@ -297,7 +350,7 @@ const streakOf=ev=>{const s=new Set(ev.map(e=>dayKey(e.t)));let n=0,d=new Date()
 const streak=()=>streakOf(mind(db.ev));
 const stillMin=ev=>mind(ev).reduce((a,e)=>a+(e.min||0),0);
 const home=()=>{
-  paintStrip();
+  paintStrip();gStrip();
   const w=week(),m=Math.round(stillMin(w)),st=streak(),days=new Set(mind(db.ev).map(e=>dayKey(e.t)));
   let wk='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);wk+=`<span class="${days.has(dayKey(d))?'on':''}"></span>`}
   const sug=now?CARDS.find(c=>c[0]===now)[1]:'';
@@ -490,7 +543,7 @@ const renderFocus=()=>{
   <div class="row"><button class="btn" id="fgo">Start focus</button></div>
   <div class="lbl">Daily study goal</div>
   <div class="chips">${[60,120,180,240,360].map(g=>`<button class="chip${c.goal===g?' sel':''}" data-g="${g}">${hm(g)}</button>`).join('')}</div>
-  <button class="link" data-go="log">Study history</button>`;
+  <button class="link" data-go="log">History</button>`;
   const tx=$('#fsub');tx.value=fDraft;tx.oninput=()=>{fDraft=tx.value};tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tx.blur()}};
   for(const b of fv.querySelectorAll('[data-s]'))b.onclick=()=>{fDraft=tx.value=b.dataset.s};
   for(const b of fv.querySelectorAll('[data-p]'))b.onclick=()=>{c.preset=b.dataset.p;save();renderFocus()};
@@ -515,49 +568,120 @@ const paintStrip=()=>{
   el.innerHTML=`<div class="top"><div><b>${esc(t)}</b><span>${esc(s)}</span></div><em>${esc(r)}</em></div><div class="prog"><s style="width:${p.toFixed(1)}%"></s></div>`;
 };
 
-/* study section of the log */
-const studyLog=()=>{
-  const fe=focusEv();if(!fe.length)return '<div class="lbl">Study</div><p class="note">Finish a focus block and your study record starts here.</p>';
-  const wk=fe.filter(e=>e.t>Date.now()-7*864e5),byDay={};for(const e of fe){const k=dayKey(e.t);byDay[k]=(byDay[k]||0)+e.min}
-  let hit=0;for(let i=0;i<28;i++){const d=new Date();d.setDate(d.getDate()-i);if((byDay[dayKey(d)]||0)>=db.focus.goal)hit++}
-  const ds=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);ds.push([i?d.toLocaleDateString(undefined,{weekday:'short'}):'Today',byDay[dayKey(d)]||0])}
-  const mx=Math.max(1,...ds.map(d=>d[1])),sub={};for(const e of wk){const k=e.subj||'Untitled';sub[k]=(sub[k]||0)+e.min}
-  const sr=Object.entries(sub).sort((a,b)=>b[1]-a[1]),sm=sr.length?sr[0][1]:1;
-  return `<div class="lbl">Study</div>
-  <div class="figs"><div><b>${hm(fmin(wk))}</b>studied this week</div><div><b>${fe.filter(e=>e.done).length}</b>lotuses grown in all</div><div><b>${streakOf(fe.filter(e=>e.done))}</b>day study streak</div><div><b>${hit}</b>days at goal, last 4 weeks</div></div>
-  <div class="lbl">Last 7 days</div><div class="bars w">${ds.map(([l,m])=>`<div><span>${l}</span><s${m?'':' class="z"'} style="width:${m/mx*100}%"></s><em>${m?hm(m):''}</em></div>`).join('')}</div>
-  ${sr.length?`<div class="lbl">Where your study time went this week</div><div class="bars w s">${sr.map(([k,m])=>`<div><span>${esc(k)}</span><s style="width:${m/sm*100}%"></s><em>${hm(m)}</em></div>`).join('')}</div>`:''}`;
+
+/* gym: one mark per day, went / rest day / didn't go. Stored in db.gym by day key */
+db.gym=db.gym&&typeof db.gym==='object'?db.gym:{};
+const GYM=[['go','Went'],['rest','Rest day'],['skip','Didn’t go']];
+const gDay=d=>db.gym[dayKey(d)]||'';
+const gSet=(d,v)=>{const k=dayKey(d);if(v)db.gym[k]=v;else delete db.gym[k];save()};
+const gWeekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+const gStats=()=>{
+  const n=new Date();let wk=0,mo=0,st=0;
+  for(let d=gWeekStart();d<=n;d.setDate(d.getDate()+1))if(gDay(d)==='go')wk++;
+  for(let d=new Date(n.getFullYear(),n.getMonth(),1);d<=n;d.setDate(d.getDate()+1))if(gDay(d)==='go')mo++;
+  const d=new Date();if(!gDay(d))d.setDate(d.getDate()-1);
+  while(gDay(d)==='go'||gDay(d)==='rest'){st++;d.setDate(d.getDate()-1)}
+  return {wk,mo,st};
+};
+const gMark=v=>{gSet(new Date(),gDay(new Date())===v?'':v);if(v==='go'&&gDay(new Date())==='go')tone(660,.8,.05);};
+const gStrip=()=>{
+  const el=$('#gstrip'),t=gDay(new Date()),s=gStats();
+  let wk='';for(let d=gWeekStart(),i=0;i<7;i++,d.setDate(d.getDate()+1))wk+=`<span class="${gDay(d)}"></span>`;
+  el.innerHTML=`<button class="gh" data-go="gym"><div class="top"><div><b>Gym</b><span>${t==='go'?'Done for today':t==='rest'?'Rest day today':t==='skip'?'Not today. Tomorrow.':'Did you go today?'}</span></div><em>${s.wk?s.wk+' this week':''}</em></div></button>
+  <div class="seg">${GYM.map(([k,l])=>`<button class="${k}${t===k?' sel':''}" data-g="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>
+  <div class="wk" title="This week, Monday to Sunday">${wk}</div>`;
+  for(const b of el.querySelectorAll('[data-g]'))b.onclick=()=>{gMark(b.dataset.g);gStrip()};
+};
+const gymView=()=>{
+  const v=$('#vGym'),t=gDay(new Date()),s=gStats(),n=new Date(),start=gWeekStart();start.setDate(start.getDate()-28);
+  let cal=['M','T','W','T','F','S','S'].map(x=>`<b>${x}</b>`).join('');
+  for(let i=0;i<35;i++){const d=new Date(start);d.setDate(start.getDate()+i);const fut=d>n,td=dayKey(d)===dayKey(n);
+    cal+=`<button class="${gDay(d)}${td?' td':''}" data-k="${d.getTime()}"${fut?' disabled':''} aria-label="${d.toDateString()}: ${(GYM.find(g=>g[0]===gDay(d))||['','not marked'])[1]}">${d.getDate()}</button>`}
+  v.innerHTML=`<h2 class="ttl">Gym</h2>
+  <p class="sub">${t?'Today is marked. Tap again to change it.':'How did today go?'}</p>
+  <div class="seg" style="margin-top:16px">${GYM.map(([k,l])=>`<button class="${k}${t===k?' sel':''}" data-g="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>
+  <div class="stats" style="margin-top:8px"><div><b>${s.wk}</b>sessions this week</div><div><b>${s.mo}</b>sessions this month</div><div><b>${s.st}</b>days on track</div></div>
+  <div class="lbl">Last 5 weeks. Tap a day to fill in or change it.</div>
+  <div class="cal">${cal}</div>
+  <div class="legend"><span><i class="go" style="background:var(--acc)"></i>Went</span><span><i style="background:var(--mut)"></i>Rest day</span><span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--acc)"></i>Didn’t go</span><span><i></i>Not marked</span></div>
+  <p class="note">Days on track counts gym days and rest days in a row. A day you didn’t go resets it.</p>`;
+  for(const b of v.querySelectorAll('.seg [data-g]'))b.onclick=()=>{gMark(b.dataset.g);gymView()};
+  const cyc=['','go','rest','skip'];
+  for(const b of v.querySelectorAll('.cal [data-k]'))b.onclick=()=>{const d=new Date(+b.dataset.k);gSet(d,cyc[(cyc.indexOf(gDay(d))+1)%4]);gymView()};
 };
 
-/* log */
-const SAMPLE=[{k:'urge',app:'Instagram',need:'A break',b:8,a:3},{k:'urge',app:'LinkedIn',need:'Pure habit',b:6,a:2},{k:'urge',app:'News',need:'Information',b:7,a:4},{k:'morning',note:'Listen fully before I answer'},{k:'still',min:5}];
+/* history: one summary of study, gym and mindfulness for a week or a month */
+const hp={span:'week',off:0};
+const pl=(n,w,ws)=>`${n} ${n===1?w:(ws||w+'s')}`;
+const range=(span,off)=>{let s,e;if(span==='week'){s=gWeekStart();s.setDate(s.getDate()-7*off);e=new Date(s);e.setDate(s.getDate()+7)}else{const n=new Date();s=new Date(n.getFullYear(),n.getMonth()-off,1);e=new Date(n.getFullYear(),n.getMonth()-off+1,1)}return [s,e]};
+const agg=(s,e)=>{
+  const ev=db.ev.filter(x=>x.t>=s.getTime()&&x.t<e.getTime()),fe=ev.filter(x=>x.k==='focus'),me=mind(ev),ur=me.filter(x=>x.k==='urge');
+  const day={},sub={};for(const x of fe){const k=dayKey(x.t);day[k]=(day[k]||0)+x.min;const j=x.subj||'Untitled';sub[j]=(sub[j]||0)+x.min}
+  const md=new Set(me.map(x=>dayKey(x.t))),g={go:0,rest:0,skip:0},now=new Date();
+  for(const d=new Date(s);d<e&&d<=now;d.setDate(d.getDate()+1)){const v=gDay(d);if(v)g[v]++}
+  return {ev,fe,me,ur,day,sub,md,g,mins:fmin(fe),lot:fe.filter(x=>x.done).length,sd:Object.keys(day).length,goal:Object.values(day).filter(m=>m>=db.focus.goal).length,
+    mm:Math.round(mind(ev).reduce((a,x)=>a+(x.min||0),0)),drop:ur.length?ur.reduce((a,x)=>a+(x.b-x.a),0)/ur.length:0};
+};
+const delta=(a,b,f,unit)=>{const d=a-b;if(!a&&!b)return '';return d===0?`same as ${unit}`:`${d>0?'+':'−'}${f(Math.abs(d))} vs ${unit}`};
+const summary=(a,p,last)=>{
+  const top=Object.entries(a.sub).sort((x,y)=>y[1]-x[1])[0],out=[];if(last.startsWith('this'))last='at '+last;
+  out.push(a.mins?`You studied ${hm(a.mins)} on ${pl(a.sd,'day')}${top&&top[0]!=='Untitled'?`, mostly ${top[0]}`:''}, and grew ${pl(a.lot,'lotus','lotuses')}${a.goal?`. You hit your daily goal ${pl(a.goal,'time')}`:''}.`:'No study logged.');
+  if(a.mins||p.mins){const d=a.mins-p.mins;if(Math.abs(d)>=5)out.push(`That is ${hm(Math.abs(d))} ${d>0?'more':'less'} than ${last}.`)}
+  out.push(a.g.go||a.g.rest||a.g.skip?`Gym: went ${pl(a.g.go,'time')}${a.g.rest?`, ${pl(a.g.rest,'rest day')}`:''}${a.g.skip?`, missed ${a.g.skip}`:''}.`:'No gym days marked.');
+  out.push(a.mm||a.ur.length?`Mindfulness: ${a.mm} min over ${pl(a.md.size,'day')}${a.ur.length?`, ${pl(a.ur.length,'urge')} surfed`:''}.`:'No mindfulness practice.');
+  return out.join(' ');
+};
+const SHORT={go:'Went',rest:'Rest',skip:'Missed'};
 const bars=(ev,f)=>{const c={};for(const e of ev)if(e[f])c[e[f]]=(c[e[f]]||0)+1;const r=Object.entries(c).sort((x,y)=>y[1]-x[1]),m=r.length?r[0][1]:1;return r.length?`<div class="bars">${r.map(([k,n])=>`<div><span>${esc(k)}</span><s style="width:${n/m*100}%"></s><em>${n}</em></div>`).join('')}</div>`:'<p class="note">Nothing yet.</p>'};
 const logView=()=>{
-  const real=db.ev.length>0,ev=real?db.ev:SAMPLE.map((e,i)=>Object.assign({t:Date.now()-i*864e5},e));
-  const ur=ev.filter(e=>e.k==='urge'),drop=ur.length?(ur.reduce((x,e)=>x+(e.b-e.a),0)/ur.length).toFixed(1):'0';
-  const byDay={};for(const e of mind(ev)){const d=dayKey(e.t);byDay[d]=Math.max(byDay[d]||0,e.k==='urge'?2:1)}
-  let cells='';for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=byDay[dayKey(d)]||0;cells+=`<span class="${v?'d'+v:''}" title="${d.toDateString()}"></span>`}
-  const ints=ev.filter(e=>e.note).slice(-5).reverse();
+  const [s,e]=range(hp.span,hp.off),[ps,pe0]=range(hp.span,hp.off+1),wk=hp.span==='week',now=new Date();
+  /* for the period in progress, compare with the same point of the previous one */
+  const pe=hp.off===0?new Date(Math.min(pe0.getTime(),ps.getTime()+(now-s))):pe0,a=agg(s,e),p=agg(ps,pe);
+  const unit=(hp.off===0?'this point ':'')+(wk?'last week':'last month');
+  const lab=wk?(hp.off===0?'This week':hp.off===1?'Last week':`${s.toLocaleDateString(undefined,{day:'numeric',month:'short'})} – ${new Date(e-1).toLocaleDateString(undefined,{day:'numeric',month:'short'})}`):(hp.off===0?'This month':s.toLocaleDateString(undefined,{month:'long',year:'numeric'}));
+  const text=summary(a,p,unit);
+  /* day by day */
+  let days='';
+  if(wk){const mx=Math.max(db.focus.goal,...Object.values(a.day));
+    days='<div class="dd"><div class="hd"><span></span><span>Study</span><span>Gym</span><span>Mind</span></div>';
+    for(let i=0;i<7;i++){const d=new Date(s);d.setDate(s.getDate()+i);const k=dayKey(d),m=a.day[k]||0,g=gDay(d),fut=d>now;
+      days+=`<div class="${fut?'fut':''}${k===dayKey(now)?' td':''}"><span>${d.toLocaleDateString(undefined,{weekday:'short'})} ${d.getDate()}</span><span class="sb"><s style="width:${m/mx*100}%"></s><em>${m?hm(m):''}</em></span><span>${g?`<i class="gt ${g}">${SHORT[g]}</i>`:''}</span><span>${a.md.has(k)?'<i class="md"></i>':''}</span></div>`}
+    days+='</div>';
+  }else{
+    days='<div class="mcal">'+['M','T','W','T','F','S','S'].map(x=>`<b>${x}</b>`).join('');
+    for(let i=0;i<(s.getDay()+6)%7;i++)days+='<span></span>';
+    for(const d=new Date(s);d<e;d.setDate(d.getDate()+1)){const k=dayKey(d),m=a.day[k]||0,g=gDay(d),o=m?Math.min(1,.2+.8*m/db.focus.goal):0;
+      days+=`<div class="mc${d>now?' fut':''}${k===dayKey(now)?' td':''}" style="--o:${o.toFixed(2)}" title="${d.toDateString()}${m?': '+hm(m)+' study':''}"><span>${d.getDate()}</span><p>${g?`<i class="gk ${g}"></i>`:''}${a.md.has(k)?'<i class="md"></i>':''}</p></div>`}
+    days+='</div><div class="legend"><span><i style="background:var(--acc)"></i>Study (darker = closer to goal)</span><span><i class="gk go"></i>Gym</span><span><i class="gk rest"></i>Rest</span><span><i class="gk skip"></i>Missed gym</span><span><i class="md"></i>Mindfulness</span></div>';
+  }
+  const sr=Object.entries(a.sub).sort((x,y)=>y[1]-x[1]),sm=sr.length?sr[0][1]:1,ints=a.ev.filter(x=>x.note).slice(-5).reverse();
   const url=location.href.split('#')[0]+'#urge';
-  $('#vLog').innerHTML=`<h2 style="font-size:34px">Your log</h2>
-  ${studyLog()}
-  <div class="lbl" style="margin-top:30px">Mindfulness</div>
-  ${real?'':'<p class="note">Example entries. Your own appear after your first session and stay only on this phone.</p>'}
-  <div class="figs"><div><b>${ur.length}</b>urges surfed</div><div><b>&minus;${drop}</b>average drop in urge strength</div><div><b>${Math.round(stillMin(ev))}</b>minutes practised</div><div><b>${Object.keys(byDay).length}</b>days with practice</div></div>
-  <div class="lbl">Last 4 weeks: coral marks a day you surfed an urge</div><div class="days">${cells}</div>
-  <div class="lbl">What pulls you</div>${bars(ur,'app')}
-  <div class="lbl">What you were really after</div>${bars(ur,'need')}
-  <div class="lbl">Recent intentions and next steps</div>${ints.length?`<ul class="int">${ints.map(e=>`<li>${esc(e.note)}<small>${new Date(e.t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</small></li>`).join('')}</ul>`:'<p class="note">None yet.</p>'}
-  <div class="sum"><h2 style="font-size:24px">Make this replace the feeds</h2>
+  $('#vLog').innerHTML=`<h2 class="ttl">History</h2>
+  <div class="per"><div class="chips">${[['week','Week'],['month','Month']].map(([k,l])=>`<button class="chip${hp.span===k?' sel':''}" data-sp="${k}">${l}</button>`).join('')}</div>
+  <div class="nav"><button class="chip" id="hprev" aria-label="Earlier">&#8249;</button><b>${lab}</b><button class="chip" id="hnext" aria-label="Later"${hp.off===0?' disabled':''}>&#8250;</button></div></div>
+  <div class="sum story"><p>${esc(text)}</p><button class="link" id="hcopy" style="padding:8px 0 0">Copy summary</button></div>
+  <div class="tiles">
+    <div><small>Study</small><b>${a.mins?hm(a.mins):'0'}</b><span>${pl(a.lot,'lotus','lotuses')}</span><em>${delta(a.mins,p.mins,hm,unit)}</em></div>
+    <div><small>Gym</small><b>${a.g.go}</b><span>${pl(a.g.go,'session')}${a.g.rest?`, ${a.g.rest} rest`:''}</span><em>${delta(a.g.go,p.g.go,x=>x,unit)}</em></div>
+    <div><small>Mindful</small><b>${a.mm}<span style="display:inline;font-size:15px"> min</span></b><span>${pl(a.ur.length,'urge')} surfed</span><em>${delta(a.mm,p.mm,x=>x+' min',unit)}</em></div>
+  </div>
+  <div class="lbl">Day by day</div>${days}
+  ${sr.length?`<div class="lbl">Study by subject</div><div class="bars w s">${sr.map(([k,m])=>`<div><span>${esc(k)}</span><s style="width:${m/sm*100}%"></s><em>${hm(m)}</em></div>`).join('')}</div>`:''}
+  ${a.ur.length?`<div class="lbl">What pulled you to the feeds</div>${bars(a.ur,'app')}<div class="lbl">What you were really after</div>${bars(a.ur,'need')}<p class="note">Urges dropped by ${a.drop.toFixed(1)} points on average after surfing them.</p>`:''}
+  ${ints.length?`<div class="lbl">Intentions and next steps</div><ul class="int">${ints.map(x=>`<li>${esc(x.note)}<small>${new Date(x.t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</small></li>`).join('')}</ul>`:''}
+  <details class="sum" style="margin-top:28px"><summary><b>Make this replace the feeds</b></summary>
   <ol class="setup">
   <li>In Safari: Share &rarr; <b>Add to Home Screen</b>. Put Still where Instagram used to be.</li>
   <li>Move Instagram, LinkedIn, YouTube and news apps off the first screen, into a folder on the last page.</li>
   <li>Shortcuts app &rarr; Automation &rarr; New &rarr; <b>App</b> &rarr; choose those apps &rarr; <b>Is Opened</b>, Run Immediately &rarr; action <b>Open URLs</b> with:<br><code id="u">${esc(url)}</code> <button class="chip" id="cp" style="margin-top:8px">Copy link</button><br>Every time you open a feed, the urge surf opens on top. Finish it, then decide.</li>
   <li>Screen Time &rarr; App Limits: 15 minutes a day for Social and News.</li>
-  </ol></div>
-  <div class="row"><button class="btn ghost" id="wipe">Erase my log</button><span class="note" id="wmsg"></span></div>`;
+  </ol></details>
+  <div class="row"><button class="btn ghost" id="wipe">Erase all history</button></div>`;
   $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#cp').textContent='Copied'}catch(e){$('#cp').textContent='Select the link and copy it'}};
-  let armed=false;$('#wipe').onclick=()=>{if(!real)return;if(!armed){armed=true;$('#wipe').textContent='Tap again to erase everything';return}db.ev=[];save();logView()};
+  $('#hcopy').onclick=async()=>{try{await navigator.clipboard.writeText(`${lab}: ${text}`);$('#hcopy').textContent='Copied'}catch(e){$('#hcopy').textContent='Could not copy'}};
+  for(const b of $('#vLog').querySelectorAll('[data-sp]'))b.onclick=()=>{hp.span=b.dataset.sp;hp.off=0;logView()};
+  $('#hprev').onclick=()=>{hp.off++;logView()};$('#hnext').onclick=()=>{if(hp.off>0){hp.off--;logView()}};
+  let armed=false;$('#wipe').onclick=()=>{if(!db.ev.length&&!Object.keys(db.gym).length)return;if(!armed){armed=true;$('#wipe').textContent='Tap again: erases study, gym and practice history';return}db.ev=[];db.gym={};save();logView()};
 };
 
 /* routing on #name, so a Shortcut can open straight into #urge */
@@ -569,6 +693,7 @@ const route=()=>{
   wake(false);
   if(h==='focus'){show('vFocus');fGo();return}
   if(h==='log'){$('#app').className='lg';show('vLog');logView();sun(-30,2);return}
+  if(h==='gym'){$('#app').className='lg';show('vGym');gymView();sun(-30,2);return}
   if(h==='calm'){$('#app').className='lg';show('vCalm');calm();sun(-30,2);return}
   $('#app').className='';show('vHome');home();sun(hr>=21||hr<5?40:hr<9?20:-30,2);
 };
