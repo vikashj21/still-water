@@ -29,7 +29,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 #app{height:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:var(--sh,38%) minmax(0,1fr);transition:grid-template-rows .6s ease}
-#app.p{--sh:46%}#app.lg{--sh:24%}
+#app.p{--sh:46%}#app.lg{--sh:24%}#app.pf{--sh:32%}
 .scene{position:relative;overflow:hidden}
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #stars{fill:#fff;display:none}
@@ -43,7 +43,7 @@ h1,h2,.big{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.0
 h1{font-size:34px}
 .hello p{margin:4px 0 0;font-size:15px;opacity:.8}
 .back{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;border-radius:22px;border:0;background:rgb(0 0 0 / .28);color:#fff;font-size:22px;display:none;place-items:center;cursor:pointer}
-#app.p .back,#app.lg .back{display:grid}#app.p .hello,#app.lg .hello{display:none}
+#app.p .back,#app.lg .back,#app.pf .back{display:grid}#app.p .hello,#app.lg .hello,#app.pf .hello{display:none}
 .snd{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 10px);height:36px;padding:0 12px;border-radius:18px;border:0;background:rgb(0 0 0 / .22);color:#fff;font:500 13px Figtree,sans-serif;cursor:pointer}
 .panel{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px max(18px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .view{display:none}.view.on{display:block}
@@ -163,7 +163,7 @@ details summary{cursor:pointer;list-style-position:inside}
 .ttl{font-size:clamp(28px,8vw,36px)}
 .sub{color:var(--mut);margin:10px 0 0;font-size:17px;max-width:34em}
 .paused .big{opacity:.4}
-.ring{position:relative;width:min(290px,76vw);aspect-ratio:1;margin:22px auto 4px}
+.ring{position:relative;width:min(290px,76vw,30vh);aspect-ratio:1;margin:18px auto 4px}
 .ring svg{width:100%;height:100%;display:block;overflow:visible}
 .rt{fill:none;stroke:var(--edge);stroke-width:9}
 .rp{fill:none;stroke:var(--acc);stroke-width:9;stroke-linecap:round;transition:stroke-dasharray .5s linear,stroke-dashoffset .5s linear}
@@ -172,6 +172,10 @@ details summary{cursor:pointer;list-style-position:inside}
 .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .rc .big{margin:0;font-size:clamp(52px,15vw,70px)}
 .rc span{color:var(--mut);font-size:15px;margin-top:2px}
+.ring{container-type:inline-size}.ring .rc .big{font-size:23cqw}.ring .rc span{font-size:max(12px,5.2cqw)}
+.qt{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--edge)}
+.qt b{display:block;font:italic 400 19px/1.4 Fraunces,Georgia,serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qt cite{display:block;margin-top:6px;font:normal 400 13px Figtree,sans-serif;color:var(--mut)}.qt cite::before{content:'— '}
 .run{text-align:center}.run .sub{margin-left:auto;margin-right:auto}.run .row{justify-content:center}
 .cust{margin-top:12px}.cust .note b{color:var(--ink);font-size:16px}
 .bars.w div{grid-template-columns:3.4em minmax(0,1fr) 4.8em}
@@ -180,12 +184,12 @@ details summary{cursor:pointer;list-style-position:inside}
 .still #app .panel{opacity:.55;transition:opacity 2s}
 /* landscape tablet / desktop: lake fills the left, panel on the right, a desk-clock sized timer */
 @media (orientation:landscape) and (min-width:700px){
-  #app,#app.p,#app.lg{max-width:none;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1.2fr) minmax(380px,.8fr);transition:none}
+  #app,#app.p,#app.lg,#app.pf{max-width:none;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1.2fr) minmax(380px,.8fr);transition:none}
   .panel{padding:calc(32px + env(safe-area-inset-top)) max(32px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) 32px;border-left:1px solid var(--edge)}
   .view{max-width:560px;margin:0 auto}
   .hello{top:calc(env(safe-area-inset-top) + 28px);left:max(32px,env(safe-area-inset-left))}
   h1{font-size:44px}
-  #app.p .back,#app.lg .back{display:grid}
+  #app.p .back,#app.lg .back,#app.pf .back{display:grid}
   .ring{width:min(380px,30vw,52vh)}.rc .big{font-size:clamp(60px,6.5vw,92px)}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -426,6 +430,14 @@ const focusEv=()=>db.ev.filter(e=>e.k==='focus');
 const todayF=()=>{const k=dayKey(Date.now());return focusEv().filter(e=>dayKey(e.t)===k)};
 const fLeft=fs=>fs.left!=null?fs.left:fs.end-Date.now();
 const running=()=>!!db.fs&&db.fs.mode!=='ready';
+/* 25 finished minutes = 1 block = 1 lotus; other lengths count proportionally (50 min = 2, 40 min = 1.6) */
+const LOT=25;
+const units=ev=>ev.filter(e=>e.done).reduce((a,e)=>a+e.min/LOT,0);
+const r1=u=>Math.round(u*10)/10;
+const lotN=u=>`${r1(u)} ${r1(u)===1?'lotus':'lotuses'}`;
+const blkN=u=>`${r1(u)} block${r1(u)===1?'':'s'}`;
+/* block number counts every finished 25 min of the day, plus the block in progress */
+const curBlock=fs=>Math.floor(units(todayF())+fElapsed(fs)/LOT+1e-6)+1;
 const logFocus=(fs,min,t,done)=>{const e={t,k:'focus',min,done};if(fs.subj)e.subj=fs.subj;db.ev.push(e);if(db.ev.length>3000)db.ev=db.ev.slice(-3000)};
 
 /* lotuses on the lake */
@@ -438,11 +450,15 @@ const lotusSvg=(x,y,sz,bl,glow)=>{
     h+=`<g transform="translate(0 -1)"><use href="#pt" fill="var(--pet)" transform="rotate(-${b}) scale(.8)"/><use href="#pt" fill="var(--pet)" transform="rotate(${b}) scale(.8)"/><use href="#pt" fill="var(--pet)" transform="rotate(-${a}) scale(.92)"/><use href="#pt" fill="var(--pet)" transform="rotate(${a}) scale(.92)"/><use href="#pt" fill="var(--pet2)"/></g>`}
   return h+'</g>'};
 const lotG=$('#lotus');
-const drawLotus=bud=>{
-  const td=todayF(),keep=td.filter(e=>e.done||e.min>=5),glow=fmin(td)>=db.focus.goal;
+/* extra = lotuses' worth currently growing in a running block (0 when none).
+   Whole lotuses bloom; the leftover fraction shows as a bud that far along; stopped blocks leave lily pads. */
+const drawLotus=extra=>{
+  const td=todayF(),glow=fmin(td)>=db.focus.goal,T=units(td)+Math.max(0,extra||0),full=Math.floor(T+1e-6),frac=T-full,pads=td.filter(e=>!e.done&&e.min>=5).length;
   const pos=i=>{const [x,y]=SLOTS[i%SLOTS.length];return [x+(Math.floor(i/SLOTS.length)*17)%60,y]};
-  const items=keep.map((e,i)=>{const [x,y]=pos(i);return [y,e.done?lotusSvg(x,y,Math.sqrt(Math.max(.8,Math.min(2,e.min/25))),1,glow):lotusSvg(x,y,.85,-1,false)]});
-  if(bud>=0){const [x,y]=pos(keep.length);items.push([y,lotusSvg(x,y,.25+.75*bud,bud>.12?bud*bud:-1,false)])}
+  const items=[];let i=0;
+  for(;i<full;i++){const [x,y]=pos(i);items.push([y,lotusSvg(x,y,1,1,glow)])}
+  if(frac>.01){const [x,y]=pos(i++);items.push([y,lotusSvg(x,y,.25+.75*frac,frac>.12?frac*frac:-1,false)])}
+  for(let j=0;j<pads;j++){const [x,y]=pos(i++);items.push([y,lotusSvg(x,y,.85,-1,false)])}
   lotG.innerHTML=items.sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');
 };
 
@@ -456,11 +472,13 @@ const notify=body=>{try{if(document.visibilityState==='visible'||!('Notification
 const settle=()=>{
   const fs=db.fs;if(!fs||fs.left!=null||fs.mode==='ready')return false;let ev='';
   while(fs.mode!=='ready'&&Date.now()>=fs.end){
-    if(fs.mode==='focus'){fs.n++;logFocus(fs,fs.len,fs.end,true);fs.mode='break';fs.len=fs.n%4===0?fs.lb:fs.b;fs.end+=fs.len*6e4;ev='bloom'}
+    if(fs.mode==='focus'){const pu=fs.u||0;fs.n++;fs.u=pu+fs.len/LOT;fs.got=fs.len/LOT;logFocus(fs,fs.len,fs.end,true);fs.mode='break';
+      fs.len=Math.floor(fs.u/4+1e-6)>Math.floor(pu/4+1e-6)?fs.lb:fs.b; /* long break each time 4 blocks (100 min) are crossed */
+      fs.end+=fs.len*6e4;ev='bloom'}
     else{fs.mode='ready';fs.end=null;ev='ready'}
   }
   if(!ev)return false;save();
-  if(ev==='bloom'){tone(528,2.4,.1);setTimeout(()=>tone(660,2.4,.08),160);setTimeout(()=>tone(792,2.8,.07),320);notify(`A lotus bloomed. Take your ${fs.len} minute break.`)}
+  if(ev==='bloom'){tone(528,2.4,.1);setTimeout(()=>tone(660,2.4,.08),160);setTimeout(()=>tone(792,2.8,.07),320);notify(`+${lotN(fs.got||1)} on the lake. Take your ${fs.len} minute break.`)}
   else{chime();notify('Break over. Ready for the next block?')}
   return true;
 };
@@ -474,31 +492,61 @@ const fUpdate=()=>{
   fLoop();
 };
 
+/* a different quote opens every block: drawn from a shuffled deck, so none repeats until all have been seen */
+const QUOTES=[
+  ['No mud, no lotus.','Thich Nhat Hanh'],
+  ['Well begun is half done.','Aristotle'],
+  ['Drop by drop is the water pot filled.','The Dhammapada'],
+  ['Little by little, one travels far.','Spanish proverb'],
+  ['Energy and persistence conquer all things.','Benjamin Franklin'],
+  ['Begin, be bold, and venture to be wise.','Horace'],
+  ['Don’t watch the clock; do what it does. Keep going.','Sam Levenson'],
+  ['Inspiration exists, but it has to find you working.','Pablo Picasso'],
+  ['Knowing is not enough; we must apply.','Goethe'],
+  ['What stands in the way becomes the way.','Marcus Aurelius'],
+  ['Action is the antidote to despair.','Joan Baez'],
+  ['Make each day your masterpiece.','John Wooden'],
+  ['Discipline equals freedom.','Jocko Willink'],
+  ['Fortune favours the bold.','Virgil'],
+  ['Slow is smooth, and smooth is fast.','Saying'],
+  ['The phone can wait. This hour is yours.',''],
+  ['One block. One lotus. Begin.',''],
+  ['You don’t have to feel ready. Just start.',''],
+  ['Small steps, every single day.',''],
+  ['Do the hard part first.','']
+];
+/* keep the quote on one line: shrink the type a little on narrow screens */
+const fitQ=()=>{const el=document.querySelector('.qt b');if(!el)return;let s=19;el.style.fontSize=s+'px';while(el.scrollWidth>el.clientWidth&&s>13){s--;el.style.fontSize=s+'px'}};
+addEventListener('resize',()=>fitQ());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitQ);
+const nextQ=()=>{const c=db.focus;let bag=Array.isArray(c.qbag)?c.qbag.filter(i=>i<QUOTES.length):[];
+  if(!bag.length){bag=QUOTES.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag[0]===c.lastQ)bag.push(bag.shift())}
+  const q=bag.shift();c.qbag=bag;c.lastQ=q;return q};
 const fStart=()=>{
   const c=db.focus,p=c.preset==='c'?{f:c.f,b:c.b,lb:Math.min(30,c.b*3)}:FP[c.preset],subj=fDraft.trim();
   if(subj)c.subj=[subj,...c.subj.filter(s=>s.toLowerCase()!==subj.toLowerCase())].slice(0,5);
-  db.fs={mode:'focus',f:p.f,b:p.b,lb:p.lb,len:p.f,subj,n:0,end:Date.now()+p.f*6e4};
+  db.fs={mode:'focus',f:p.f,b:p.b,lb:p.lb,len:p.f,subj,n:0,end:Date.now()+p.f*6e4,q:nextQ()};
   askNotify();tone(440,1.2,.05);save();fGo();
 };
-const fNext=()=>{const fs=db.fs;delete fs.left;Object.assign(fs,{mode:'focus',len:fs.f,end:Date.now()+fs.f*6e4});tone(440,1.2,.05);save();fGo()};
+const fNext=()=>{const fs=db.fs;delete fs.left;Object.assign(fs,{mode:'focus',len:fs.f,end:Date.now()+fs.f*6e4,q:nextQ()});tone(440,1.2,.05);save();fGo()};
 const fPause=()=>{const fs=db.fs;if(fs.left!=null){fs.end=Date.now()+fs.left;delete fs.left}else{fs.left=Math.max(0,fs.end-Date.now());fs.end=null}save();renderFocus()};
 const fElapsed=fs=>fs.mode==='focus'?+((fs.len*6e4-Math.max(0,fLeft(fs)))/6e4).toFixed(1):0;
 const fEnd=()=>{const fs=db.fs,m=fElapsed(fs);if(m>=1)logFocus(fs,m,Date.now(),false);db.fs=null;save();document.title='Still Water';fGo()};
-const fGo=()=>{fLoop();$('#app').className=running()?'p':'';wake(running());renderFocus()};
+const fGo=()=>{fLoop();$('#app').className=running()?'pf':'';wake(running());renderFocus()};
 
 const fv=$('#vFocus');
 const renderFocus=()=>{
-  const fs=db.fs,c=db.focus,td=todayF(),mins=fmin(td),lot=td.filter(e=>e.done).length;
+  const fs=db.fs,c=db.focus,td=todayF(),mins=fmin(td),lot=units(td);
   fv.classList.toggle('paused',!!(fs&&fs.left!=null));fv.classList.toggle('run',running());
   if(running()){
     const f=fs.mode==='focus';
     fv.innerHTML=`<h2 class="ttl">${f?esc(fs.subj||'Focus'):fs.len>=15?'Long break':'Break'}</h2>
-    <p class="sub">${fs.left!=null?'Paused. ':''}${f?`Block ${fs.n+1}. The sun climbs and a lotus grows while you work.`:`Lotus number ${lot} is on the lake. Stand up, drink some water, rest your eyes on something far away.`}</p>
+    <p class="sub">${fs.left!=null?'Paused · ':''}${f?`<span id="fblk">Block ${curBlock(fs)}</span>`:`+${lotN(fs.got||1)}, ${lotN(lot)} on the lake today. Stand up, drink some water, rest your eyes on something far away.`}</p>
     <div class="ring${f?'':' brk'}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="rt" cx="100" cy="100" r="88"/><circle class="rp" id="fring" cx="100" cy="100" r="88" pathLength="100" transform="rotate(-90 100 100)"/></svg>
       <div class="rc"><div class="big" id="fcd" role="timer"></div><span id="fat"></span></div></div>
     <div class="row"><button class="btn" id="fpause">${fs.left!=null?'Resume':'Pause'}</button>${f?'':'<button class="btn ghost" id="fskip">Skip break</button>'}<button class="btn ghost" id="fend">End session</button></div>
     <p class="note" id="fmsg"></p>
-    ${f?'<button class="link" data-go="urge">Reaching for a feed? Surf the urge first. The timer keeps running.</button>':'<button class="link" data-go="breathe">Spend the break breathing</button>'}`;
+    ${f?(q=>`<blockquote class="qt"><b>“${esc(q[0])}”</b>${q[1]?`<cite>${esc(q[1])}</cite>`:''}</blockquote>`)(QUOTES[fs.q]||QUOTES[0]):'<button class="link" data-go="breathe">Spend the break breathing</button>'}`;
+    fitQ();
     $('#fpause').onclick=fPause;if(!f)$('#fskip').onclick=fNext;
     let armed=false;$('#fend').onclick=()=>{
       if(f&&!armed&&fElapsed(fs)>=1){armed=true;const m=fElapsed(fs);$('#fend').textContent='Tap again to stop';$('#fmsg').textContent=m>=5?`You keep a lily pad and ${hm(m)} on today’s total. The lotus only blooms if you finish.`:`${hm(m)} counts toward today, but it is too short for a lily pad.`;return}
@@ -506,15 +554,16 @@ const renderFocus=()=>{
     paintFocus();return;
   }
   if(fs){ // between blocks
-    fv.innerHTML=`<h2 class="ttl">Ready for block ${fs.n+1}?</h2>
-    <p class="sub">${fs.n} block${fs.n===1?'':'s'} done this session${fs.subj?' on '+esc(fs.subj):''}, ${hm(mins)} today. Start when you are back at your desk.</p>
-    <div class="row"><button class="btn" id="fnext">Start block ${fs.n+1}</button><button class="btn ghost" id="fend">End session</button></div>`;
+    const nb=Math.floor(lot+1e-6)+1;
+    fv.innerHTML=`<h2 class="ttl">Ready for block ${nb}?</h2>
+    <p class="sub">${blkN(lot)} done today (${hm(mins)})${fs.subj?', last on '+esc(fs.subj):''}. Start when you are back at your desk.</p>
+    <div class="row"><button class="btn" id="fnext">Start block ${nb}</button><button class="btn ghost" id="fend">End session</button></div>`;
     $('#fnext').onclick=fNext;$('#fend').onclick=fEnd;sun(REST,2);drawLotus(-1);return;
   }
   const p=c.preset==='c'?{f:c.f,b:c.b,lb:Math.min(30,c.b*3)}:FP[c.preset];
   fv.innerHTML=`<h2 class="ttl">Study focus</h2>
-  <p class="sub">Every block you finish grows a lotus on today’s lake. Stop early and you still keep a lily pad.</p>
-  <div class="figs"><div><b>${hm(mins)}</b>studied today, goal ${hm(c.goal)}</div><div><b>${lot}</b>lotus${lot===1?'':'es'} today</div></div>
+  <p class="sub">Every 25 minutes you finish is one block and grows one lotus on today’s lake. Stop early and you still keep a lily pad.</p>
+  <div class="figs"><div><b>${hm(mins)}</b>studied today, goal ${hm(c.goal)}</div><div><b>${r1(lot)}</b>${r1(lot)===1?'lotus':'lotuses'} today</div></div>
   <div class="prog" style="margin-top:12px"><s style="width:${Math.min(100,mins/c.goal*100).toFixed(1)}%"></s></div>
   ${mins>=c.goal?'<p class="note">Goal reached. Your lotuses are glowing.</p>':''}
   <div class="lbl">What are you studying?</div>
@@ -526,7 +575,7 @@ const renderFocus=()=>{
     <div class="note">Focus <b id="cfv">${c.f}</b> min</div><input type="range" id="cf" min="10" max="120" step="5" value="${c.f}" aria-label="Focus minutes">
     <div class="note">Break <b id="cbv">${c.b}</b> min</div><input type="range" id="cb" min="3" max="30" step="1" value="${c.b}" aria-label="Break minutes">
   </div>
-  <p class="note" id="fdesc">${p.f} min focus, ${p.b} min break. Every 4th break is ${p.lb} min.</p>
+  <p class="note" id="fdesc">${p.f} min focus = ${lotN(p.f/LOT)}, then a ${p.b} min break. A ${p.lb} min long break after every 100 min.</p>
   <div class="row"><button class="btn" id="fgo">Start focus</button></div>
   <div class="lbl">Daily study goal</div>
   <div class="chips">${[60,120,180,240,360].map(g=>`<button class="chip${c.goal===g?' sel':''}" data-g="${g}">${hm(g)}</button>`).join('')}</div>
@@ -535,7 +584,7 @@ const renderFocus=()=>{
   for(const b of fv.querySelectorAll('[data-s]'))b.onclick=()=>{fDraft=tx.value=b.dataset.s};
   for(const b of fv.querySelectorAll('[data-p]'))b.onclick=()=>{c.preset=b.dataset.p;save();renderFocus()};
   for(const b of fv.querySelectorAll('[data-g]'))b.onclick=()=>{c.goal=+b.dataset.g;save();renderFocus()};
-  const desc=()=>{$('#fdesc').textContent=`${c.f} min focus, ${c.b} min break. Every 4th break is ${Math.min(30,c.b*3)} min.`};
+  const desc=()=>{$('#fdesc').textContent=`${c.f} min focus = ${lotN(c.f/LOT)}, then a ${c.b} min break. A ${Math.min(30,c.b*3)} min long break after every 100 min.`};
   $('#cf').oninput=e=>{c.f=+e.target.value;$('#cfv').textContent=c.f;desc();save()};
   $('#cb').oninput=e=>{c.b=+e.target.value;$('#cbv').textContent=c.b;desc();save()};
   $('#fgo').onclick=fStart;
@@ -549,16 +598,16 @@ const paintFocus=()=>{
   if(ring){const r=100*(1-p);ring.style.strokeDasharray=`${r.toFixed(2)} 100`;ring.style.strokeDashoffset=(-100*p).toFixed(2);ring.style.opacity=r>.3?1:0}
   if(at){const t=fs.left!=null?'Paused':new Date(fs.end).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
     if(at.dataset.t!==t){at.dataset.t=t;at.innerHTML=fs.left!=null?t:`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5v3L2 11.5h12L12.5 9V6A4.5 4.5 0 0 0 8 1.5zM6.2 13a1.8 1.8 0 0 0 3.6 0z"/></svg>${t}`;at.setAttribute('aria-label',fs.left!=null?t:'Ends at '+t)}}
-  if(fs.mode==='focus'){sun(45+(UP-45)*p,1);drawLotus(p)}else{sun(UP+(DOWN-UP)*p,1);drawLotus(-1)}
+  if(fs.mode==='focus'){sun(45+(UP-45)*p,1);drawLotus(p*fs.len/LOT);const bl=$("#fblk");if(bl)bl.textContent="Block "+curBlock(fs)}else{sun(UP+(DOWN-UP)*p,1);drawLotus(-1)}
 };
 const paintStrip=()=>{
-  const el=$('#fstrip'),fs=db.fs,td=todayF(),mins=fmin(td),g=db.focus.goal,lot=td.filter(e=>e.done).length;let t,s,r='',p=Math.min(100,mins/g*100);
-  if(running()){const left=Math.max(0,fLeft(fs));t=fs.mode==='focus'?'Focusing'+(fs.subj?': '+fs.subj:''):'On a break';s=fs.left!=null?'Paused':fs.mode==='focus'?`Block ${fs.n+1}, a lotus is growing`:'Back to it soon';r=fmt(left/1000);p=(1-left/(fs.len*6e4))*100}
-  else if(fs){t='Ready for the next block';s=`${fs.n} done this session, ${hm(mins)} today`}
-  else{t='Study focus';s=mins?`${hm(mins)} of ${hm(g)} today`:`Goal ${hm(g)} today. Each block grows a lotus.`;if(lot)r=`${lot} lotus${lot===1?'':'es'}`}
+  const el=$('#fstrip'),fs=db.fs,td=todayF(),mins=fmin(td),g=db.focus.goal,lot=units(td);let t,s,r='',p=Math.min(100,mins/g*100);
+  if(running()){const left=Math.max(0,fLeft(fs));t=fs.mode==='focus'?'Focusing'+(fs.subj?': '+fs.subj:''):'On a break';s=fs.left!=null?'Paused':fs.mode==='focus'?`Block ${curBlock(fs)}, a lotus is growing`:'Back to it soon';r=fmt(left/1000);p=(1-left/(fs.len*6e4))*100}
+  else if(fs){t='Ready for the next block';s=`${blkN(lot)} done today, ${hm(mins)}`}
+  else{t='Study focus';s=mins?`${hm(mins)} of ${hm(g)} today`:`Goal ${hm(g)} today. Every 25 min grows a lotus.`;if(lot)r=lotN(lot)}
   el.innerHTML=`<div class="top"><div><b>${esc(t)}</b><span>${esc(s)}</span></div><em>${esc(r)}</em></div><div class="prog"><s style="width:${p.toFixed(1)}%"></s></div>`;
   /* the bud keeps growing on the home lake while a block runs */
-  drawLotus(running()&&fs.mode==='focus'?Math.min(1,Math.max(0,p/100)):-1);
+  drawLotus(running()&&fs.mode==="focus"?Math.max(0,p/100)*fs.len/LOT:-1);
 };
 
 
@@ -612,13 +661,13 @@ const agg=(s,e)=>{
   const day={},sub={};for(const x of fe){const k=dayKey(x.t);day[k]=(day[k]||0)+x.min;const j=x.subj||'Untitled';sub[j]=(sub[j]||0)+x.min}
   const md=new Set(me.map(x=>dayKey(x.t))),g={go:0,rest:0,skip:0},now=new Date();
   for(const d=new Date(s);d<e&&d<=now;d.setDate(d.getDate()+1)){const v=gDay(d);if(v)g[v]++}
-  return {ev,fe,me,ur,day,sub,md,g,mins:fmin(fe),lot:fe.filter(x=>x.done).length,sd:Object.keys(day).length,goal:Object.values(day).filter(m=>m>=db.focus.goal).length,
+  return {ev,fe,me,ur,day,sub,md,g,mins:fmin(fe),lot:units(fe),sd:Object.keys(day).length,goal:Object.values(day).filter(m=>m>=db.focus.goal).length,
     mm:Math.round(mind(ev).reduce((a,x)=>a+(x.min||0),0)),drop:ur.length?ur.reduce((a,x)=>a+(x.b-x.a),0)/ur.length:0};
 };
 const delta=(a,b,f,unit)=>{const d=a-b;if(!a&&!b)return '';return d===0?`same as ${unit}`:`${d>0?'+':'−'}${f(Math.abs(d))} vs ${unit}`};
 const summary=(a,p,last)=>{
   const top=Object.entries(a.sub).sort((x,y)=>y[1]-x[1])[0],out=[];if(last.startsWith('this'))last='at '+last;
-  out.push(a.mins?`You studied ${hm(a.mins)} on ${pl(a.sd,'day')}${top&&top[0]!=='Untitled'?`, mostly ${top[0]}`:''}, and grew ${pl(a.lot,'lotus','lotuses')}${a.goal?`. You hit your daily goal ${pl(a.goal,'time')}`:''}.`:'No study logged.');
+  out.push(a.mins?`You studied ${hm(a.mins)} on ${pl(a.sd,'day')}${top&&top[0]!=='Untitled'?`, mostly ${top[0]}`:''}, and grew ${lotN(a.lot)}${a.goal?`. You hit your daily goal ${pl(a.goal,'time')}`:''}.`:'No study logged.');
   if(a.mins||p.mins){const d=a.mins-p.mins;if(Math.abs(d)>=5)out.push(`That is ${hm(Math.abs(d))} ${d>0?'more':'less'} than ${last}.`)}
   out.push(a.g.go||a.g.rest||a.g.skip?`Gym: went ${pl(a.g.go,'time')}${a.g.rest?`, ${pl(a.g.rest,'rest day')}`:''}${a.g.skip?`, missed ${a.g.skip}`:''}.`:'No gym days marked.');
   out.push(a.mm||a.ur.length?`Mindfulness: ${a.mm} min over ${pl(a.md.size,'day')}${a.ur.length?`, ${pl(a.ur.length,'urge')} surfed`:''}.`:'No mindfulness practice.');
@@ -654,7 +703,7 @@ const logView=()=>{
   <div class="nav"><button class="chip" id="hprev" aria-label="Earlier">&#8249;</button><b>${lab}</b><button class="chip" id="hnext" aria-label="Later"${hp.off===0?' disabled':''}>&#8250;</button></div></div>
   <div class="sum story"><p>${esc(text)}</p><button class="link" id="hcopy" style="padding:8px 0 0">Copy summary</button></div>
   <div class="tiles">
-    <div><small>Study</small><b>${a.mins?hm(a.mins):'0'}</b><span>${pl(a.lot,'lotus','lotuses')}</span><em>${delta(a.mins,p.mins,hm,unit)}</em></div>
+    <div><small>Study</small><b>${a.mins?hm(a.mins):'0'}</b><span>${lotN(a.lot)}</span><em>${delta(a.mins,p.mins,hm,unit)}</em></div>
     <div><small>Gym</small><b>${a.g.go}</b><span>${pl(a.g.go,'session')}${a.g.rest?`, ${a.g.rest} rest`:''}</span><em>${delta(a.g.go,p.g.go,x=>x,unit)}</em></div>
     <div><small>Mindful</small><b>${a.mm}<span style="display:inline;font-size:15px"> min</span></b><span>${pl(a.ur.length,'urge')} surfed</span><em>${delta(a.mm,p.mm,x=>x+' min',unit)}</em></div>
   </div>
