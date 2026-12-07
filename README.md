@@ -20,7 +20,7 @@ Then on the iPhone: open the URL in Safari → Share → Add to Home Screen.
 Shortcuts → Automation → New → App → pick Instagram, LinkedIn, YouTube, News →
 "Is Opened", Run Immediately → action "Open URLs" with `https://<your-url>/#urge`.
 
-Direct links: `#urge`, `#focus`, `#morning`, `#travel`, `#stress`, `#breathe`, `#still`, `#log`.
+Direct links: `#urge`, `#focus`, `#calm`, `#gym`, `#log`, `#breathe`, `#still`, or with a length: `#still-5`, `#breathe-3`.
 
 ## Study focus
 

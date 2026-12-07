@@ -101,6 +101,10 @@ ul.int{list-style:none;padding:0;margin:0}ul.int li{padding:10px 0;border-bottom
 .wk{display:flex;gap:6px}.wk span{flex:1;height:8px;border-radius:4px;background:var(--edge)}.wk span.on{background:var(--mut)}
 #vHome .fstrip{padding:20px 18px;margin-top:12px}#vHome .fstrip b{font-size:26px}
 div.fstrip{cursor:default}
+.pick{border:1px solid var(--edge);background:var(--card);border-radius:20px;padding:20px 18px;margin-top:14px}
+.pick b{display:block;font:400 26px/1.15 Fraunces,Georgia,serif}
+.pick>span{display:block;color:var(--mut);font-size:15px;margin:4px 0 14px}
+.pick .chip{flex:1}
 /* history */
 .per{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .nav{display:flex;align-items:center;gap:8px}.nav b{font-weight:500;min-width:7.5em;text-align:center}
@@ -236,10 +240,8 @@ details summary{cursor:pointer;list-style-position:inside}
 
     <section class="view" id="vCalm">
       <h2 class="ttl">Breathe &amp; reset</h2>
-      <p class="sub">Short practices for right now. Each one takes a few minutes.</p>
-      <div class="grid" id="cards" style="margin-top:20px"></div>
-      <div class="stats" id="stats"></div>
-      <button class="link" data-go="log">History</button>
+      <div id="cards"></div>
+      <p class="note" id="stats" style="margin-top:18px"></p>
     </section>
 
     <section class="view" id="vStep">
@@ -307,37 +309,11 @@ const P={
     {t:'What are you actually hoping to get?',s:'Feeds promise one of these and rarely deliver it.',type:'chips',key:'need',opts:Object.keys(NEED)},
     {t:'Ride the wave',s:'An urge rises, peaks and passes in about a minute and a half, if you just watch it. Find where it sits: hands, chest, jaw. Breathe around it.',type:'timer',secs:90,sun:'wave'},
     {t:'How strong is it now?',s:'Whatever the number, you just watched an urge instead of obeying it.',type:'slider',key:'a'},
-    {type:'end',t:a=>`Urge surfed: ${a.b} to ${a.a}`,s:a=>NEED[a.need]||'',more:['still','Do nothing for 2 minutes']}
-  ]},
-  morning:{n:'Morning reset',k:'morning',min:6,steps:[
-    {t:'Before any feed',s:'You opened this instead of the news or Instagram. That is the hard part done. Sit up, feet on the floor.',type:'tap',btn:'I’m here'},
-    {t:'Five slow breaths',s:'Watch the sun rise as you breathe in and sink as you breathe out.',type:'breath',pat:'slow',rounds:5},
-    {t:'Check in with your body',s:'Feel your feet, the weight of your legs, your shoulders. Notice the air temperature. Nothing to fix.',type:'timer',secs:60},
-    {t:'One intention for today',s:'Not a task. How do you want to show up?',type:'input',key:'note',ph:'e.g. Listen fully before I answer'},
-    {t:'One minute of nothing',s:'Look out of a window or at the ceiling. Let your mind wander wherever it goes.',type:'timer',secs:60,sun:'up'},
-    {type:'end',t:'Morning set',s:a=>a.note?`Today: “${a.note}”. Try to keep the feeds closed until after your first real task.`:'Try to keep the feeds closed until after your first real task.'}
-  ]},
-  travel:{n:'On the move',k:'travel',min:4,steps:[
-    {t:'Five things you can see',s:'Look up from the phone. Name them silently, slowly. Keep an ear out for your stop.',type:'tap',btn:'Seen five'},
-    {t:'Four things you can hear',s:'Near ones, far ones, the rhythm of the train or road.',type:'tap',btn:'Heard four'},
-    {t:'Three things touching you',s:'The seat, your clothes, the floor under your feet.',type:'tap',btn:'Felt three'},
-    {t:'Two things you can smell',s:'Or one, or none. Just look for them.',type:'tap',btn:'Done'},
-    {t:'Window gazing',s:'Pick a point far away. Let the scenery slide past without following it. If you are standing, feel your balance shift.',type:'timer',secs:120},
-    {t:'Noting',s:'Silently label whatever takes your attention: “hearing”, “seeing”, “thinking”. Label it, let it go.',type:'timer',secs:60},
-    {type:'end',t:'Arrived, a little more',s:'You spent a commute in the world instead of in a feed.'}
-  ]},
-  stress:{n:'Stressed',k:'stress',min:3,steps:[
-    {t:'Stop',s:'Put the phone down on your lap for a moment. Drop your shoulders. Unclench your jaw.',type:'tap',btn:'Done'},
-    {t:'Five cyclic sighs',s:'Two inhales through the nose, then one long exhale through the mouth.',type:'breath',pat:'sigh',rounds:5},
-    {t:'Name what you feel',s:'Putting a word on a feeling takes some of its heat away.',type:'chips',key:'feel',opts:['Anxious','Overwhelmed','Angry','Sad','Tired','Restless','Not sure']},
-    {t:a=>`Where does “${(a.feel||'it').toLowerCase()}” sit?`,s:'Chest, stomach, throat, head? Rest your attention there and breathe slowly into it.',type:'timer',secs:45},
-    {t:'One small next step',s:'The smallest useful thing. Not the whole problem.',type:'input',key:'note',ph:'e.g. Reply to just one email'},
-    {type:'end',t:'A little steadier',s:a=>a.note?`Next: ${a.note}. Only that.`:'Take the next step slowly.'}
+    {type:'end',t:a=>`Urge surfed: ${a.b} to ${a.a}`,s:a=>NEED[a.need]||'',more:['still-2','Do nothing for 2 minutes']}
   ]},
   breathe:{n:'Breathe',k:'breathe',steps:[
-    {t:'Pick a breath',s:'',type:'chips',key:'pat',opts:Object.keys(PAT),lab:k=>PAT[k].n,desc:true},
     {t:'For how long?',s:'',type:'chips',key:'len',opts:['1','3','5'],lab:k=>k+' min'},
-    {t:a=>PAT[a.pat].n,s:a=>PAT[a.pat].d,type:'breath'},
+    {t:'Breathe with the sun',s:'In as it rises, out as it sinks into the water.',type:'breath',pat:'slow'},
     {type:'end',t:'Breathed',s:'Notice how your body feels compared to a few minutes ago.'}
   ]},
   still:{n:'Do nothing',k:'still',steps:[
@@ -346,13 +322,13 @@ const P={
     {type:'end',t:a=>`${a.len} minutes of nothing`,s:'That restless itch you might have felt is the feed habit loosening.'}
   ]}
 };
-const CARDS=[['morning','Morning reset','6 min, before any feed'],['travel','On the move','Grounding for commutes'],['stress','Stressed','Cyclic sighs, name it'],['breathe','Breathe','Four patterns, 1 to 5 min'],['still','Do nothing','2 to 10 min of boredom']];
+/* Breathe & reset shows just two practices; each card starts directly at a chosen length (#still-5, #breathe-3) */
+const CARDS=[['still','Do nothing','No tasks, no input. Let your mind wander until the sun sets.',['2','5','10']],['breathe','Breathe','Slow and even. In as the sun rises, out as it sinks.',['1','3','5']]];
 
 /* home */
 const hr=new Date().getHours();
 $('#greet').textContent=hr<5?'Still night':hr<12?'Good morning':hr<17?'Good afternoon':hr<22?'Good evening':'Late evening';
 $('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
-const now=hr>=5&&hr<11?'morning':hr>=21||hr<5?'still':'';
 /* mindfulness events vs study (focus) events are counted separately */
 const mind=ev=>ev.filter(e=>e.k!=='focus');
 const week=()=>mind(db.ev).filter(e=>e.t>Date.now()-7*864e5);
@@ -363,13 +339,12 @@ const home=()=>{
   paintStrip();gStrip();
   const w=week(),m=Math.round(stillMin(w)),st=streak(),days=new Set(mind(db.ev).map(e=>dayKey(e.t)));
   let wk='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);wk+=`<span class="${days.has(dayKey(d))?'on':''}"></span>`}
-  const sug=now?CARDS.find(c=>c[0]===now)[1]:'';
-  $('#cstrip').innerHTML=`<div class="top"><div><b>Breathe &amp; reset</b><span>${sug?`Suggested now: ${sug}`:'Breathing, grounding, doing nothing'}</span></div><em>${m?m+' min':''}</em></div><div class="wk" title="Days you practised this week">${wk}</div>`;
+  $('#cstrip').innerHTML=`<div class="top"><div><b>Breathe &amp; reset</b><span>Do nothing, or just breathe</span></div><em>${m?m+' min':''}</em></div><div class="wk" title="Days you practised this week">${wk}</div>`;
 };
 const calm=()=>{
-  $('#cards').innerHTML=CARDS.map(([k,n,d])=>`<button class="card" data-go="${k}">${k===now?'<i>Now</i>':''}<b>${n}</b><span>${d}</span></button>`).join('');
-  const w=week();
-  $('#stats').innerHTML=`<div><b>${w.filter(e=>e.k==='urge').length}</b>urges surfed this week</div><div><b>${Math.round(stillMin(w))}</b>minutes practised this week</div><div><b>${streak()}</b>day streak</div>`;
+  $('#cards').innerHTML=CARDS.map(([k,n,d,lens])=>`<div class="pick"><b>${n}</b><span>${d}</span><div class="chips">${lens.map(l=>`<button class="chip" data-go="${k}-${l}">${l} min</button>`).join('')}</div></div>`).join('');
+  const w=week(),m=Math.round(stillMin(w)),st=streak();
+  $('#stats').textContent=m?`${m} min this week${st>1?` · ${st} day streak`:''}`:'';
 };
 
 /* step runner */
@@ -379,10 +354,11 @@ const val=(v,a)=>typeof v==='function'?v(a):v;
 const show=v=>{for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);$('#panel').scrollTop=0};
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
-const start=k=>{stop();cur={k,p:P[k],i:0,a:{},t0:Date.now()};$('#app').className='p';show('vStep');wake(true);step()};
+const start=(k,pre)=>{stop();cur={k,p:P[k],i:0,a:pre||{},t0:Date.now()};$('#app').className='p';show('vStep');wake(true);step()};
 const advance=()=>{stop();cur.i++;step()};
 const step=()=>{
   const p=cur.p,s=p.steps[cur.i],a=cur.a,ctl=$('#ctl'),nx=$('#next');
+  if(s.type==='chips'&&a[s.key]!=null){cur.i++;return step()} /* already chosen on the card */
   $('#stepTitle').textContent=val(s.t,a);$('#stepSub').textContent=val(s.s,a)||'';
   $('#dots').innerHTML=p.steps.map((_,i)=>`<span class="${i<=cur.i?'on':''}"></span>`).join('');
   ctl.innerHTML='';nx.style.display='';nx.textContent='Next';nx.onclick=advance;
@@ -707,6 +683,7 @@ const route=()=>{
   stop();const h=location.hash.slice(1);
   settle();drawLotus(-1);
   if(P[h])return start(h);
+  const [pk,pl]=h.split('-');if(P[pk]&&/^\d+$/.test(pl||''))return start(pk,{len:pl});
   wake(false);
   if(h==='focus'){show('vFocus');fGo();return}
   if(h==='log'){$('#app').className='lg';show('vLog');logView();sun(-30,2);return}
@@ -715,9 +692,9 @@ const route=()=>{
   $('#app').className='';show('vHome');home();sun(hr>=21||hr<5?40:hr<9?20:-30,2);
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
-$('#back').onclick=()=>{const h=location.hash.slice(1);go(CARDS.some(c=>c[0]===h)?'calm':'')};
+$('#back').onclick=()=>{const h=location.hash.slice(1).split('-')[0];go(CARDS.some(c=>c[0]===h)?'calm':'')};
 addEventListener('hashchange',route);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(cur&&location.hash.slice(1)===cur.k)wake(true);if(db.fs){fUpdate();if(location.hash==='#focus'&&running())wake(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(cur&&location.hash.slice(1).split('-')[0]===cur.k)wake(true);if(db.fs){fUpdate();if(location.hash==='#focus'&&running())wake(true)}});
 route();fLoop();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
