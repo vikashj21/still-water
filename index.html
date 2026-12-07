@@ -22,9 +22,9 @@
    COLOUR deep lake teal ground, dawn peach sky, coral sun as the one accent; night: ink water and a pale moon
    TYPE Fraunces for titles and big words, Figtree for everything else
    LAYOUT phone column: scene band on top (38% home, 46% in practice), panel below; on wide screens the column centres */
-:root{color-scheme:dark;--bg:#123f46;--ink:#f7efe7;--mut:#b9d6d2;--card:#1a4d55;--edge:#2b6169;--acc:#ff8a65;--acc-ink:#2a120a;--sky1:#f0ad94;--sky2:#ffe1c2;--far:#e0a08f;--mid:#9c7f84;--near:#2c6a6e;--w1:#1f5d65;--w2:#123f46;--sun:#ff7a59;--glow:#ffd0a8;--rip:#ffe1c2}
-:root[data-theme=dark]{--bg:#06171c;--ink:#eef2ee;--mut:#9fbcbc;--card:#0d262c;--edge:#1d3e45;--acc:#ff8a65;--sky1:#06161d;--sky2:#1b3b48;--far:#22414c;--mid:#18333b;--near:#0e2a31;--w1:#0d2c33;--w2:#06171c;--sun:#f3ead6;--glow:#9fb7c0;--rip:#cfdde0}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#06171c;--ink:#eef2ee;--mut:#9fbcbc;--card:#0d262c;--edge:#1d3e45;--sky1:#06161d;--sky2:#1b3b48;--far:#22414c;--mid:#18333b;--near:#0e2a31;--w1:#0d2c33;--w2:#06171c;--sun:#f3ead6;--glow:#9fb7c0;--rip:#cfdde0}}
+:root{color-scheme:dark;--bg:#123f46;--ink:#f7efe7;--mut:#b9d6d2;--card:#1a4d55;--edge:#2b6169;--acc:#ff8a65;--acc-ink:#2a120a;--sky1:#f0ad94;--sky2:#ffe1c2;--far:#e0a08f;--mid:#9c7f84;--near:#2c6a6e;--w1:#1f5d65;--w2:#123f46;--sun:#ff7a59;--glow:#ffd0a8;--rip:#ffe1c2;--pad:#3d7a5e;--pad2:#4f9170;--pet:#ffc4b6;--pet2:#ff9f86}
+:root[data-theme=dark]{--bg:#06171c;--ink:#eef2ee;--mut:#9fbcbc;--card:#0d262c;--edge:#1d3e45;--acc:#ff8a65;--sky1:#06161d;--sky2:#1b3b48;--far:#22414c;--mid:#18333b;--near:#0e2a31;--w1:#0d2c33;--w2:#06171c;--sun:#f3ead6;--glow:#9fb7c0;--rip:#cfdde0;--pad:#1f4a3c;--pad2:#2a5c4b;--pet:#e6d9de;--pet2:#f6eef0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#06171c;--ink:#eef2ee;--mut:#9fbcbc;--card:#0d262c;--edge:#1d3e45;--sky1:#06161d;--sky2:#1b3b48;--far:#22414c;--mid:#18333b;--near:#0e2a31;--w1:#0d2c33;--w2:#06171c;--sun:#f3ead6;--glow:#9fb7c0;--rip:#cfdde0;--pad:#1f4a3c;--pad2:#2a5c4b;--pet:#e6d9de;--pet2:#f6eef0}}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -93,6 +93,21 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:15px;ba
 ol.setup{padding-left:1.2em;margin:8px 0}ol.setup li{margin:8px 0}
 code{overflow-wrap:anywhere;background:var(--card);padding:2px 6px;border-radius:6px;font-size:14px}
 ul.int{list-style:none;padding:0;margin:0}ul.int li{padding:10px 0;border-bottom:1px solid var(--edge)}ul.int small{display:block;color:var(--mut)}
+.fstrip{display:block;width:100%;margin-top:10px;text-align:left;border:1px solid var(--edge);background:var(--card);border-radius:20px;padding:14px 16px 16px;cursor:pointer}
+.fstrip:active{transform:scale(.98)}
+.fstrip .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.fstrip b{display:block;font:400 22px/1.15 Fraunces,Georgia,serif}
+.fstrip span{color:var(--mut);font-size:14px}
+.fstrip em{font:400 24px/1 Fraunces,Georgia,serif;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog{height:8px;border-radius:4px;background:var(--edge);overflow:hidden}
+.prog s{display:block;height:100%;width:0;border-radius:4px;background:var(--acc);text-decoration:none;transition:width .5s}
+.ttl{font-size:clamp(28px,8vw,36px)}
+.sub{color:var(--mut);margin:10px 0 0;font-size:17px;max-width:34em}
+.paused .big{opacity:.4}
+.cust{margin-top:12px}.cust .note b{color:var(--ink);font-size:16px}
+.bars.w div{grid-template-columns:3.4em minmax(0,1fr) 4.8em}
+.bars.s div{grid-template-columns:7.5em minmax(0,1fr) 4.8em}.bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars s.z{background:var(--edge);width:4px!important}
 .still #app .panel{opacity:.55;transition:opacity 2s}
 @media (prefers-reduced-motion:reduce){.sunmove{transition:none!important}#app{transition:none}}
 </style>
@@ -108,6 +123,7 @@ ul.int{list-style:none;padding:0;margin:0}ul.int li{padding:10px 0;border-bottom
         <clipPath id="cw"><rect x="0" y="200" width="400" height="60"/></clipPath>
         <clipPath id="cs"><rect x="0" y="0" width="400" height="200"/></clipPath>
         <path id="rp" d="M0 0h18" stroke="var(--rip)" stroke-width="1.2" stroke-linecap="round"/>
+        <path id="pt" d="M0 0C-3.2-4-2.6-9.5 0-12C2.6-9.5 3.2-4 0 0Z"/>
       </defs>
       <rect width="400" height="200" fill="url(#gs)"/>
       <g clip-path="url(#cs)"><g id="sun" class="sunmove">
@@ -122,6 +138,7 @@ ul.int{list-style:none;padding:0;margin:0}ul.int li{padding:10px 0;border-bottom
         <rect x="258" y="204" width="48" height="4" rx="2" fill="var(--sun)"/><rect x="263" y="212" width="38" height="4" rx="2" fill="var(--sun)"/><rect x="267" y="221" width="30" height="3.5" rx="1.75" fill="var(--sun)"/><rect x="271" y="230" width="22" height="3" rx="1.5" fill="var(--sun)"/><rect x="275" y="239" width="14" height="3" rx="1.5" fill="var(--sun)"/><rect x="278" y="248" width="8" height="2.5" rx="1.25" fill="var(--sun)"/>
       </g></g>
       <g id="rips"></g>
+      <g id="lotus"></g>
     </svg>
     <div class="hello"><h1 id="greet">Good morning</h1><p id="today"></p></div>
     <button class="back" id="back" aria-label="Back home">&#8592;</button>
@@ -131,6 +148,7 @@ ul.int{list-style:none;padding:0;margin:0}ul.int li{padding:10px 0;border-bottom
   <div class="panel" id="panel">
     <section class="view on" id="vHome">
       <button class="urge" data-go="urge"><b>I&#8217;m about to scroll</b><span>Ride the urge out for 90 seconds instead</span></button>
+      <button class="fstrip" id="fstrip" data-go="focus"></button>
       <div class="lbl">For right now</div>
       <div class="grid" id="cards"></div>
       <div class="stats" id="stats"></div>
@@ -143,6 +161,8 @@ ul.int{list-style:none;padding:0;margin:0}ul.int li{padding:10px 0;border-bottom
       <div class="ctl" id="ctl"></div>
       <div class="row"><button class="btn" id="next">Next</button><div class="dots" id="dots"></div></div>
     </section>
+
+    <section class="view" id="vFocus"></section>
 
     <section class="view" id="vLog"></section>
   </div>
@@ -241,11 +261,15 @@ const hr=new Date().getHours();
 $('#greet').textContent=hr<5?'Still night':hr<12?'Good morning':hr<17?'Good afternoon':hr<22?'Good evening':'Late evening';
 $('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 const now=hr>=5&&hr<11?'morning':hr>=21||hr<5?'still':'';
-const week=()=>db.ev.filter(e=>e.t>Date.now()-7*864e5);
-const streak=()=>{const s=new Set(db.ev.map(e=>dayKey(e.t)));let n=0,d=new Date();if(!s.has(dayKey(d)))d.setDate(d.getDate()-1);while(s.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n};
-const stillMin=ev=>ev.reduce((a,e)=>a+(e.min||0),0);
+/* mindfulness events vs study (focus) events are counted separately */
+const mind=ev=>ev.filter(e=>e.k!=='focus');
+const week=()=>mind(db.ev).filter(e=>e.t>Date.now()-7*864e5);
+const streakOf=ev=>{const s=new Set(ev.map(e=>dayKey(e.t)));let n=0,d=new Date();if(!s.has(dayKey(d)))d.setDate(d.getDate()-1);while(s.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n};
+const streak=()=>streakOf(mind(db.ev));
+const stillMin=ev=>mind(ev).reduce((a,e)=>a+(e.min||0),0);
 const home=()=>{
   $('#cards').innerHTML=CARDS.map(([k,n,d])=>`<button class="card" data-go="${k}">${k===now?'<i>Now</i>':''}<b>${n}</b><span>${d}</span></button>`).join('');
+  paintStrip();
   const w=week();
   $('#stats').innerHTML=`<div><b>${w.filter(e=>e.k==='urge').length}</b>urges surfed this week</div><div><b>${Math.round(stillMin(w))}</b>minutes practised this week</div><div><b>${streak()}</b>day streak</div>`;
 };
@@ -311,8 +335,163 @@ const step=()=>{
     const e={t:Date.now(),k:p.k,min:+((Date.now()-cur.t0)/6e4).toFixed(1)};
     for(const f of['app','need','b','a','feel','note'])if(a[f]!=null&&a[f]!=='')e[f]=a[f];
     db.ev.push(e);if(db.ev.length>3000)db.ev=db.ev.slice(-3000);save();wake(false);
-    if(s.more){ctl.innerHTML=`<button class="btn ghost" id="more">${esc(s.more[1])}</button>`;$('#more').onclick=()=>go(s.more[0])}
+    let m='';if(db.fs)m+='<button class="btn" id="bfocus">Back to focus</button> ';if(s.more)m+=`<button class="btn ghost" id="more">${esc(s.more[1])}</button>`;
+    ctl.innerHTML=m;if(s.more)$('#more').onclick=()=>go(s.more[0]);if(db.fs)$('#bfocus').onclick=()=>go('focus');
   }
+};
+
+/* focus: pomodoro blocks for study. Each finished block grows a lotus on today's lake;
+   a block stopped after 5+ minutes leaves a lily pad. Timing uses timestamps, so it
+   survives the phone locking or the app being closed. Active session lives in db.fs. */
+const FP={'25':{f:25,b:5,lb:15},'50':{f:50,b:10,lb:20}};
+db.focus=Object.assign({goal:120,preset:'25',f:40,b:8,subj:[]},db.focus||{});
+let fDraft=db.focus.subj[0]||'';
+const hm=m=>{m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'')};
+const fmin=ev=>ev.reduce((a,e)=>a+(e.min||0),0);
+const focusEv=()=>db.ev.filter(e=>e.k==='focus');
+const todayF=()=>{const k=dayKey(Date.now());return focusEv().filter(e=>dayKey(e.t)===k)};
+const fLeft=fs=>fs.left!=null?fs.left:fs.end-Date.now();
+const running=()=>!!db.fs&&db.fs.mode!=='ready';
+const logFocus=(fs,min,t,done)=>{const e={t,k:'focus',min,done};if(fs.subj)e.subj=fs.subj;db.ev.push(e);if(db.ev.length>3000)db.ev=db.ev.slice(-3000)};
+
+/* lotuses on the lake */
+const SLOTS=[[110,234],[172,246],[150,214],[226,226],[70,248],[330,236],[205,252],[95,212],[248,250],[338,214],[190,210],[62,224]];
+const lotusSvg=(x,y,sz,bl,glow)=>{
+  let h=`<g transform="translate(${x} ${y}) scale(${((.6+(y-204)/52*.6)*sz).toFixed(2)})">`;
+  if(glow)h+='<circle cy="-5" r="18" fill="url(#gg)"/>';
+  h+='<ellipse rx="13" ry="3.6" fill="var(--pad)"/><ellipse cx="-1.5" cy="-.6" rx="8.5" ry="2" fill="var(--pad2)"/>';
+  if(bl>=0){const a=(8+30*bl).toFixed(1),b=(10+60*bl).toFixed(1);
+    h+=`<g transform="translate(0 -1)"><use href="#pt" fill="var(--pet)" transform="rotate(-${b}) scale(.8)"/><use href="#pt" fill="var(--pet)" transform="rotate(${b}) scale(.8)"/><use href="#pt" fill="var(--pet)" transform="rotate(-${a}) scale(.92)"/><use href="#pt" fill="var(--pet)" transform="rotate(${a}) scale(.92)"/><use href="#pt" fill="var(--pet2)"/></g>`}
+  return h+'</g>'};
+const lotG=$('#lotus');
+const drawLotus=bud=>{
+  const td=todayF(),keep=td.filter(e=>e.done||e.min>=5),glow=fmin(td)>=db.focus.goal;
+  const pos=i=>{const [x,y]=SLOTS[i%SLOTS.length];return [x+(Math.floor(i/SLOTS.length)*17)%60,y]};
+  const items=keep.map((e,i)=>{const [x,y]=pos(i);return [y,e.done?lotusSvg(x,y,Math.sqrt(Math.max(.8,Math.min(2,e.min/25))),1,glow):lotusSvg(x,y,.85,-1,false)]});
+  if(bud>=0){const [x,y]=pos(keep.length);items.push([y,lotusSvg(x,y,.25+.75*bud,bud>.12?bud*bud:-1,false)])}
+  lotG.innerHTML=items.sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');
+};
+
+/* alerts when a block ends while the app is in the background (where the browser allows it) */
+const askNotify=()=>{try{if('Notification' in window&&Notification.permission==='default'){const r=Notification.requestPermission();if(r&&r.catch)r.catch(()=>{})}}catch(e){}};
+const notify=body=>{try{if(document.visibilityState==='visible'||!('Notification' in window)||Notification.permission!=='granted')return;
+  const o={body,icon:'icon-192.png',tag:'focus'},plain=()=>new Notification('Still Water',o);
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('Still Water',o):plain()).catch(()=>{});else plain()}catch(e){}};
+
+/* advance the session past any ends that have passed (also catches up after the app was closed) */
+const settle=()=>{
+  const fs=db.fs;if(!fs||fs.left!=null||fs.mode==='ready')return false;let ev='';
+  while(fs.mode!=='ready'&&Date.now()>=fs.end){
+    if(fs.mode==='focus'){fs.n++;logFocus(fs,fs.len,fs.end,true);fs.mode='break';fs.len=fs.n%4===0?fs.lb:fs.b;fs.end+=fs.len*6e4;ev='bloom'}
+    else{fs.mode='ready';fs.end=null;ev='ready'}
+  }
+  if(!ev)return false;save();
+  if(ev==='bloom'){tone(528,2.4,.1);setTimeout(()=>tone(660,2.4,.08),160);setTimeout(()=>tone(792,2.8,.07),320);notify(`A lotus bloomed. Take your ${fs.len} minute break.`)}
+  else{chime();notify('Break over. Ready for the next block?')}
+  return true;
+};
+let ftk=null;
+const fLoop=()=>{if(running()&&!ftk)ftk=setInterval(fUpdate,500);if(!running()&&ftk){clearInterval(ftk);ftk=null}};
+const fUpdate=()=>{
+  const ch=settle(),fs=db.fs;
+  if(location.hash==='#focus'){if(ch)fGo();else paintFocus()}
+  else if($('#vHome').classList.contains('on'))paintStrip();
+  document.title=running()?`${fmt(Math.max(0,fLeft(fs))/1000)} · ${fs.mode==='focus'?'Focus':'Break'}`:'Still Water';
+  fLoop();
+};
+
+const fStart=()=>{
+  const c=db.focus,p=c.preset==='c'?{f:c.f,b:c.b,lb:Math.min(30,c.b*3)}:FP[c.preset],subj=fDraft.trim();
+  if(subj)c.subj=[subj,...c.subj.filter(s=>s.toLowerCase()!==subj.toLowerCase())].slice(0,5);
+  db.fs={mode:'focus',f:p.f,b:p.b,lb:p.lb,len:p.f,subj,n:0,end:Date.now()+p.f*6e4};
+  askNotify();tone(440,1.2,.05);save();fGo();
+};
+const fNext=()=>{const fs=db.fs;delete fs.left;Object.assign(fs,{mode:'focus',len:fs.f,end:Date.now()+fs.f*6e4});tone(440,1.2,.05);save();fGo()};
+const fPause=()=>{const fs=db.fs;if(fs.left!=null){fs.end=Date.now()+fs.left;delete fs.left}else{fs.left=Math.max(0,fs.end-Date.now());fs.end=null}save();renderFocus()};
+const fElapsed=fs=>fs.mode==='focus'?+((fs.len*6e4-Math.max(0,fLeft(fs)))/6e4).toFixed(1):0;
+const fEnd=()=>{const fs=db.fs,m=fElapsed(fs);if(m>=1)logFocus(fs,m,Date.now(),false);db.fs=null;save();document.title='Still Water';fGo()};
+const fGo=()=>{fLoop();$('#app').className=running()?'p':'';wake(running());renderFocus()};
+
+const fv=$('#vFocus');
+const renderFocus=()=>{
+  const fs=db.fs,c=db.focus,td=todayF(),mins=fmin(td),lot=td.filter(e=>e.done).length;
+  fv.classList.toggle('paused',!!(fs&&fs.left!=null));
+  if(running()){
+    const f=fs.mode==='focus';
+    fv.innerHTML=`<h2 class="ttl">${f?esc(fs.subj||'Focus'):fs.len>=15?'Long break':'Break'}</h2>
+    <p class="sub">${fs.left!=null?'Paused. ':''}${f?`Block ${fs.n+1}. The sun climbs and a lotus grows while you work.`:`Lotus number ${lot} is on the lake. Stand up, drink some water, rest your eyes on something far away.`}</p>
+    <div class="big" id="fcd"></div><div class="prog"><s id="fbar"></s></div>
+    <div class="row"><button class="btn" id="fpause">${fs.left!=null?'Resume':'Pause'}</button>${f?'':'<button class="btn ghost" id="fskip">Skip break</button>'}<button class="btn ghost" id="fend">End session</button></div>
+    <p class="note" id="fmsg"></p>
+    ${f?'<button class="link" data-go="urge">Reaching for a feed? Surf the urge first. The timer keeps running.</button>':'<button class="link" data-go="breathe">Spend the break breathing</button>'}`;
+    $('#fpause').onclick=fPause;if(!f)$('#fskip').onclick=fNext;
+    let armed=false;$('#fend').onclick=()=>{
+      if(f&&!armed&&fElapsed(fs)>=1){armed=true;const m=fElapsed(fs);$('#fend').textContent='Tap again to stop';$('#fmsg').textContent=m>=5?`You keep a lily pad and ${hm(m)} on today’s total. The lotus only blooms if you finish.`:`${hm(m)} counts toward today, but it is too short for a lily pad.`;return}
+      fEnd()};
+    paintFocus();return;
+  }
+  if(fs){ // between blocks
+    fv.innerHTML=`<h2 class="ttl">Ready for block ${fs.n+1}?</h2>
+    <p class="sub">${fs.n} block${fs.n===1?'':'s'} done this session${fs.subj?' on '+esc(fs.subj):''}, ${hm(mins)} today. Start when you are back at your desk.</p>
+    <div class="row"><button class="btn" id="fnext">Start block ${fs.n+1}</button><button class="btn ghost" id="fend">End session</button></div>`;
+    $('#fnext').onclick=fNext;$('#fend').onclick=fEnd;sun(REST,2);drawLotus(-1);return;
+  }
+  const p=c.preset==='c'?{f:c.f,b:c.b,lb:Math.min(30,c.b*3)}:FP[c.preset];
+  fv.innerHTML=`<h2 class="ttl">Study focus</h2>
+  <p class="sub">Every block you finish grows a lotus on today’s lake. Stop early and you still keep a lily pad.</p>
+  <div class="figs"><div><b>${hm(mins)}</b>studied today, goal ${hm(c.goal)}</div><div><b>${lot}</b>lotus${lot===1?'':'es'} today</div></div>
+  <div class="prog" style="margin-top:12px"><s style="width:${Math.min(100,mins/c.goal*100).toFixed(1)}%"></s></div>
+  ${mins>=c.goal?'<p class="note">Goal reached. Your lotuses are glowing.</p>':''}
+  <div class="lbl">What are you studying?</div>
+  <input type="text" id="fsub" maxlength="60" placeholder="e.g. Linear algebra, chapter 4" autocomplete="off" enterkeyhint="done">
+  ${c.subj.length?`<div class="chips" style="margin-top:8px">${c.subj.map(s=>`<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
+  <div class="lbl">Rhythm</div>
+  <div class="chips">${[['25','25 / 5'],['50','50 / 10'],['c','Custom']].map(([k,l])=>`<button class="chip${c.preset===k?' sel':''}" data-p="${k}">${l}</button>`).join('')}</div>
+  <div class="cust"${c.preset==='c'?'':' hidden'}>
+    <div class="note">Focus <b id="cfv">${c.f}</b> min</div><input type="range" id="cf" min="10" max="120" step="5" value="${c.f}" aria-label="Focus minutes">
+    <div class="note">Break <b id="cbv">${c.b}</b> min</div><input type="range" id="cb" min="3" max="30" step="1" value="${c.b}" aria-label="Break minutes">
+  </div>
+  <p class="note" id="fdesc">${p.f} min focus, ${p.b} min break. Every 4th break is ${p.lb} min.</p>
+  <div class="row"><button class="btn" id="fgo">Start focus</button></div>
+  <div class="lbl">Daily study goal</div>
+  <div class="chips">${[60,120,180,240,360].map(g=>`<button class="chip${c.goal===g?' sel':''}" data-g="${g}">${hm(g)}</button>`).join('')}</div>
+  <button class="link" data-go="log">Study history</button>`;
+  const tx=$('#fsub');tx.value=fDraft;tx.oninput=()=>{fDraft=tx.value};tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tx.blur()}};
+  for(const b of fv.querySelectorAll('[data-s]'))b.onclick=()=>{fDraft=tx.value=b.dataset.s};
+  for(const b of fv.querySelectorAll('[data-p]'))b.onclick=()=>{c.preset=b.dataset.p;save();renderFocus()};
+  for(const b of fv.querySelectorAll('[data-g]'))b.onclick=()=>{c.goal=+b.dataset.g;save();renderFocus()};
+  const desc=()=>{$('#fdesc').textContent=`${c.f} min focus, ${c.b} min break. Every 4th break is ${Math.min(30,c.b*3)} min.`};
+  $('#cf').oninput=e=>{c.f=+e.target.value;$('#cfv').textContent=c.f;desc();save()};
+  $('#cb').oninput=e=>{c.b=+e.target.value;$('#cbv').textContent=c.b;desc();save()};
+  $('#fgo').onclick=fStart;
+  sun(-30,2);drawLotus(-1);
+};
+const paintFocus=()=>{
+  const fs=db.fs;if(!running()){drawLotus(-1);return}
+  const left=Math.max(0,fLeft(fs)),p=1-left/(fs.len*6e4),cd=$('#fcd'),bar=$('#fbar');
+  if(cd)cd.textContent=fmt(left/1000);if(bar)bar.style.width=(p*100).toFixed(1)+'%';
+  if(fs.mode==='focus'){sun(45+(UP-45)*p,1);drawLotus(p)}else{sun(UP+(DOWN-UP)*p,1);drawLotus(-1)}
+};
+const paintStrip=()=>{
+  const el=$('#fstrip'),fs=db.fs,td=todayF(),mins=fmin(td),g=db.focus.goal,lot=td.filter(e=>e.done).length;let t,s,r='',p=Math.min(100,mins/g*100);
+  if(running()){const left=Math.max(0,fLeft(fs));t=fs.mode==='focus'?'Focusing'+(fs.subj?': '+fs.subj:''):'On a break';s=fs.left!=null?'Paused':fs.mode==='focus'?`Block ${fs.n+1}, a lotus is growing`:'Back to it soon';r=fmt(left/1000);p=(1-left/(fs.len*6e4))*100}
+  else if(fs){t='Ready for the next block';s=`${fs.n} done this session, ${hm(mins)} today`}
+  else{t='Study focus';s=mins?`${hm(mins)} of ${hm(g)} today`:`Goal ${hm(g)} today. Each block grows a lotus.`;if(lot)r=`${lot} lotus${lot===1?'':'es'}`}
+  el.innerHTML=`<div class="top"><div><b>${esc(t)}</b><span>${esc(s)}</span></div><em>${esc(r)}</em></div><div class="prog"><s style="width:${p.toFixed(1)}%"></s></div>`;
+};
+
+/* study section of the log */
+const studyLog=()=>{
+  const fe=focusEv();if(!fe.length)return '<div class="lbl">Study</div><p class="note">Finish a focus block and your study record starts here.</p>';
+  const wk=fe.filter(e=>e.t>Date.now()-7*864e5),byDay={};for(const e of fe){const k=dayKey(e.t);byDay[k]=(byDay[k]||0)+e.min}
+  let hit=0;for(let i=0;i<28;i++){const d=new Date();d.setDate(d.getDate()-i);if((byDay[dayKey(d)]||0)>=db.focus.goal)hit++}
+  const ds=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);ds.push([i?d.toLocaleDateString(undefined,{weekday:'short'}):'Today',byDay[dayKey(d)]||0])}
+  const mx=Math.max(1,...ds.map(d=>d[1])),sub={};for(const e of wk){const k=e.subj||'Untitled';sub[k]=(sub[k]||0)+e.min}
+  const sr=Object.entries(sub).sort((a,b)=>b[1]-a[1]),sm=sr.length?sr[0][1]:1;
+  return `<div class="lbl">Study</div>
+  <div class="figs"><div><b>${hm(fmin(wk))}</b>studied this week</div><div><b>${fe.filter(e=>e.done).length}</b>lotuses grown in all</div><div><b>${streakOf(fe.filter(e=>e.done))}</b>day study streak</div><div><b>${hit}</b>days at goal, last 4 weeks</div></div>
+  <div class="lbl">Last 7 days</div><div class="bars w">${ds.map(([l,m])=>`<div><span>${l}</span><s${m?'':' class="z"'} style="width:${m/mx*100}%"></s><em>${m?hm(m):''}</em></div>`).join('')}</div>
+  ${sr.length?`<div class="lbl">Where your study time went this week</div><div class="bars w s">${sr.map(([k,m])=>`<div><span>${esc(k)}</span><s style="width:${m/sm*100}%"></s><em>${hm(m)}</em></div>`).join('')}</div>`:''}`;
 };
 
 /* log */
@@ -321,11 +500,13 @@ const bars=(ev,f)=>{const c={};for(const e of ev)if(e[f])c[e[f]]=(c[e[f]]||0)+1;
 const logView=()=>{
   const real=db.ev.length>0,ev=real?db.ev:SAMPLE.map((e,i)=>Object.assign({t:Date.now()-i*864e5},e));
   const ur=ev.filter(e=>e.k==='urge'),drop=ur.length?(ur.reduce((x,e)=>x+(e.b-e.a),0)/ur.length).toFixed(1):'0';
-  const byDay={};for(const e of ev){const d=dayKey(e.t);byDay[d]=Math.max(byDay[d]||0,e.k==='urge'?2:1)}
+  const byDay={};for(const e of mind(ev)){const d=dayKey(e.t);byDay[d]=Math.max(byDay[d]||0,e.k==='urge'?2:1)}
   let cells='';for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=byDay[dayKey(d)]||0;cells+=`<span class="${v?'d'+v:''}" title="${d.toDateString()}"></span>`}
   const ints=ev.filter(e=>e.note).slice(-5).reverse();
   const url=location.href.split('#')[0]+'#urge';
   $('#vLog').innerHTML=`<h2 style="font-size:34px">Your log</h2>
+  ${studyLog()}
+  <div class="lbl" style="margin-top:30px">Mindfulness</div>
   ${real?'':'<p class="note">Example entries. Your own appear after your first session and stay only on this phone.</p>'}
   <div class="figs"><div><b>${ur.length}</b>urges surfed</div><div><b>&minus;${drop}</b>average drop in urge strength</div><div><b>${Math.round(stillMin(ev))}</b>minutes practised</div><div><b>${Object.keys(byDay).length}</b>days with practice</div></div>
   <div class="lbl">Last 4 weeks: coral marks a day you surfed an urge</div><div class="days">${cells}</div>
@@ -348,16 +529,18 @@ const logView=()=>{
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 const route=()=>{
   stop();const h=location.hash.slice(1);
+  settle();drawLotus(-1);
   if(P[h])return start(h);
   wake(false);
+  if(h==='focus'){show('vFocus');fGo();return}
   if(h==='log'){$('#app').className='lg';show('vLog');logView();sun(-30,2);return}
   $('#app').className='';show('vHome');home();sun(hr>=21||hr<5?40:hr<9?20:-30,2);
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 $('#back').onclick=()=>go('');
 addEventListener('hashchange',route);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur&&location.hash.slice(1)===cur.k)wake(true)});
-route();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(cur&&location.hash.slice(1)===cur.k)wake(true);if(db.fs){fUpdate();if(location.hash==='#focus'&&running())wake(true)}});
+route();fLoop();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
