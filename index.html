@@ -32,6 +32,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-appl
 #app.p{--sh:46%}#app.lg{--sh:24%}#app.pf{--sh:32%}
 .scene{position:relative;overflow:hidden}
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#lotus .gold{--pet:#ffd77a;--pet2:#ffb53d}
+:root[data-theme=dark] #lotus .gold{--pet:#f2d27e;--pet2:#ffe7a6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #lotus .gold{--pet:#f2d27e;--pet2:#ffe7a6}}
 #stars{fill:#fff;display:none}
 :root[data-theme=dark] #stars{display:inline}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stars{display:inline}}
@@ -442,8 +445,8 @@ const logFocus=(fs,min,t,done)=>{const e={t,k:'focus',min,done};if(fs.subj)e.sub
 
 /* lotuses on the lake */
 const SLOTS=[[110,234],[172,246],[150,214],[226,226],[70,248],[330,236],[205,252],[95,212],[248,250],[338,214],[190,210],[62,224]];
-const lotusSvg=(x,y,sz,bl,glow)=>{
-  let h=`<g transform="translate(${x} ${y}) scale(${((.6+(y-204)/52*.6)*sz).toFixed(2)})">`;
+const lotusSvg=(x,y,sz,bl,glow,cls)=>{
+  let h=`<g${cls?` class="${cls}"`:""} transform="translate(${x} ${y}) scale(${((.6+(y-204)/52*.6)*sz).toFixed(2)})">`;
   if(glow)h+='<circle cy="-5" r="18" fill="url(#gg)"/>';
   h+='<ellipse rx="13" ry="3.6" fill="var(--pad)"/><ellipse cx="-1.5" cy="-.6" rx="8.5" ry="2" fill="var(--pad2)"/>';
   if(bl>=0){const a=(8+30*bl).toFixed(1),b=(10+60*bl).toFixed(1);
@@ -459,6 +462,8 @@ const drawLotus=extra=>{
   for(;i<full;i++){const [x,y]=pos(i);items.push([y,lotusSvg(x,y,1,1,glow)])}
   if(frac>.01){const [x,y]=pos(i++);items.push([y,lotusSvg(x,y,.25+.75*frac,frac>.12?frac*frac:-1,false)])}
   for(let j=0;j<pads;j++){const [x,y]=pos(i++);items.push([y,lotusSvg(x,y,.85,-1,false)])}
+  /* gym day: one gold lotus of its own, in a spot the study lotuses don't use */
+  if(gDay(new Date())==='go')items.push([242,lotusSvg(286,242,1.05,1,true,'gold')]);
   lotG.innerHTML=items.sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');
 };
 
@@ -625,11 +630,11 @@ const gStats=()=>{
   while(gDay(d)==='go'||gDay(d)==='rest'){st++;d.setDate(d.getDate()-1)}
   return {wk,mo,st};
 };
-const gMark=v=>{gSet(new Date(),gDay(new Date())===v?'':v);if(v==='go'&&gDay(new Date())==='go')tone(660,.8,.05);};
+const gMark=v=>{gSet(new Date(),gDay(new Date())===v?'':v);if(v==='go'&&gDay(new Date())==='go')tone(660,.8,.05);if($('#vHome').classList.contains('on'))paintStrip();else drawLotus(-1)};
 const gStrip=()=>{
   const el=$('#gstrip'),t=gDay(new Date()),s=gStats();
   let wk='';for(let d=gWeekStart(),i=0;i<7;i++,d.setDate(d.getDate()+1))wk+=`<span class="${gDay(d)}"></span>`;
-  el.innerHTML=`<button class="gh" data-go="gym"><div class="top"><div><b>Gym</b><span>${t==='go'?'Done for today':t==='rest'?'Rest day today':t==='skip'?'Not today. Tomorrow.':'Did you go today?'}</span></div><em>${s.wk?s.wk+' this week':''}</em></div></button>
+  el.innerHTML=`<button class="gh" data-go="gym"><div class="top"><div><b>Gym</b><span>${t==='go'?'Done for today. A gold lotus is on the lake.':t==='rest'?'Rest day today':t==='skip'?'Not today. Tomorrow.':'Did you go today?'}</span></div><em>${s.wk?s.wk+' this week':''}</em></div></button>
   <div class="seg">${GYM.map(([k,l])=>`<button class="${k}${t===k?' sel':''}" data-g="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>
   <div class="wk" title="This week, Monday to Sunday">${wk}</div>`;
   for(const b of el.querySelectorAll('[data-g]'))b.onclick=()=>{gMark(b.dataset.g);gStrip()};
