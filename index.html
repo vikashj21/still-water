@@ -98,6 +98,8 @@ code{overflow-wrap:anywhere;background:var(--card);padding:2px 6px;border-radius
 ul.int{list-style:none;padding:0;margin:0}ul.int li{padding:10px 0;border-bottom:1px solid var(--edge)}ul.int small{display:block;color:var(--mut)}
 .fstrip{display:block;width:100%;margin-top:10px;text-align:left;border:1px solid var(--edge);background:var(--card);border-radius:20px;padding:14px 16px 16px;cursor:pointer}
 .fstrip:active{transform:scale(.98)}
+.wk{display:flex;gap:6px}.wk span{flex:1;height:8px;border-radius:4px;background:var(--edge)}.wk span.on{background:var(--mut)}
+#vHome .fstrip{padding:20px 18px;margin-top:12px}#vHome .fstrip b{font-size:26px}
 .fstrip .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .fstrip b{display:block;font:400 22px/1.15 Fraunces,Georgia,serif}
 .fstrip span{color:var(--mut);font-size:14px}
@@ -165,10 +167,16 @@ ul.int{list-style:none;padding:0;margin:0}ul.int li{padding:10px 0;border-bottom
     <section class="view on" id="vHome">
       <button class="urge" data-go="urge"><b>I&#8217;m about to scroll</b><span>Ride the urge out for 90 seconds instead</span></button>
       <button class="fstrip" id="fstrip" data-go="focus"></button>
-      <div class="lbl">For right now</div>
-      <div class="grid" id="cards"></div>
-      <div class="stats" id="stats"></div>
+      <button class="fstrip" id="cstrip" data-go="calm"></button>
       <button class="link" data-go="log">Your log, and how to make this replace the feeds</button>
+    </section>
+
+    <section class="view" id="vCalm">
+      <h2 class="ttl">Breathe &amp; reset</h2>
+      <p class="sub">Short practices for right now. Each one takes a few minutes.</p>
+      <div class="grid" id="cards" style="margin-top:20px"></div>
+      <div class="stats" id="stats"></div>
+      <button class="link" data-go="log">Your log</button>
     </section>
 
     <section class="view" id="vStep">
@@ -275,7 +283,7 @@ const P={
     {type:'end',t:a=>`${a.len} minutes of nothing`,s:'That restless itch you might have felt is the feed habit loosening.'}
   ]}
 };
-const CARDS=[['morning','Morning reset','6 min, before any feed'],['travel','On the move','Grounding for commutes'],['stress','Stressed','Cyclic sighs, name it'],['breathe','Breathe','Four patterns, 1 to 5 min'],['still','Do nothing','2 to 10 min of boredom'],['log','Your log','Urges surfed, patterns']];
+const CARDS=[['morning','Morning reset','6 min, before any feed'],['travel','On the move','Grounding for commutes'],['stress','Stressed','Cyclic sighs, name it'],['breathe','Breathe','Four patterns, 1 to 5 min'],['still','Do nothing','2 to 10 min of boredom']];
 
 /* home */
 const hr=new Date().getHours();
@@ -289,8 +297,14 @@ const streakOf=ev=>{const s=new Set(ev.map(e=>dayKey(e.t)));let n=0,d=new Date()
 const streak=()=>streakOf(mind(db.ev));
 const stillMin=ev=>mind(ev).reduce((a,e)=>a+(e.min||0),0);
 const home=()=>{
-  $('#cards').innerHTML=CARDS.map(([k,n,d])=>`<button class="card" data-go="${k}">${k===now?'<i>Now</i>':''}<b>${n}</b><span>${d}</span></button>`).join('');
   paintStrip();
+  const w=week(),m=Math.round(stillMin(w)),st=streak(),days=new Set(mind(db.ev).map(e=>dayKey(e.t)));
+  let wk='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);wk+=`<span class="${days.has(dayKey(d))?'on':''}"></span>`}
+  const sug=now?CARDS.find(c=>c[0]===now)[1]:'';
+  $('#cstrip').innerHTML=`<div class="top"><div><b>Breathe &amp; reset</b><span>${sug?`Suggested now: ${sug}`:'Breathing, grounding, doing nothing'}</span></div><em>${m?m+' min':''}</em></div><div class="wk" title="Days you practised this week">${wk}</div>`;
+};
+const calm=()=>{
+  $('#cards').innerHTML=CARDS.map(([k,n,d])=>`<button class="card" data-go="${k}">${k===now?'<i>Now</i>':''}<b>${n}</b><span>${d}</span></button>`).join('');
   const w=week();
   $('#stats').innerHTML=`<div><b>${w.filter(e=>e.k==='urge').length}</b>urges surfed this week</div><div><b>${Math.round(stillMin(w))}</b>minutes practised this week</div><div><b>${streak()}</b>day streak</div>`;
 };
@@ -555,10 +569,11 @@ const route=()=>{
   wake(false);
   if(h==='focus'){show('vFocus');fGo();return}
   if(h==='log'){$('#app').className='lg';show('vLog');logView();sun(-30,2);return}
+  if(h==='calm'){$('#app').className='lg';show('vCalm');calm();sun(-30,2);return}
   $('#app').className='';show('vHome');home();sun(hr>=21||hr<5?40:hr<9?20:-30,2);
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
-$('#back').onclick=()=>go('');
+$('#back').onclick=()=>{const h=location.hash.slice(1);go(CARDS.some(c=>c[0]===h)?'calm':'')};
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(cur&&location.hash.slice(1)===cur.k)wake(true);if(db.fs){fUpdate();if(location.hash==='#focus'&&running())wake(true)}});
 route();fLoop();
