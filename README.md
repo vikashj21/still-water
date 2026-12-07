@@ -28,3 +28,8 @@ Pomodoro blocks (25/5, 50/10 or custom, long break every 4th block) with a daily
 Every finished block grows a lotus on the lake for the rest of the day; stopping after 5+ minutes leaves a lily pad.
 The sun climbs while you focus and sets during the break. The timer keeps time across locking the phone or closing the app.
 Study minutes are tracked separately from mindfulness practice; the log shows the last 7 days, subjects and a study streak.
+
+## iPad and landscape
+
+Turned sideways on a tablet or wider screen (landscape, 700px+), the lake fills the left side and the panel sits on the right,
+with a large desk-clock countdown during focus. Prop the iPad up while you study and watch the lotus grow.
