@@ -176,9 +176,12 @@ details summary{cursor:pointer;list-style-position:inside}
 .rc .big{margin:0;font-size:clamp(52px,15vw,70px)}
 .rc span{color:var(--mut);font-size:15px;margin-top:2px}
 .ring{container-type:inline-size}.ring .rc .big{font-size:23cqw}.ring .rc span{font-size:max(12px,5.2cqw)}
+.bp{fill:var(--mut);opacity:.13;transform-box:view-box;transform-origin:100px 100px;transform:scale(.5);transition:transform 4s ease-in-out}
+.ring .rc .pl{font:400 8.5cqw/1.1 Fraunces,Georgia,serif;color:var(--ink);margin:0 0 2px}
 .qt{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--edge)}
 .qt b{display:block;font:italic 400 19px/1.4 Fraunces,Georgia,serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qt cite{display:block;margin-top:6px;font:normal 400 13px Figtree,sans-serif;color:var(--mut)}.qt cite::before{content:'— '}
+.run .dots{display:none}
 .run{text-align:center}.run .sub{margin-left:auto;margin-right:auto}.run .row{justify-content:center}
 .cust{margin-top:12px}.cust .note b{color:var(--ink);font-size:16px}
 .bars.w div{grid-template-columns:3.4em minmax(0,1fr) 4.8em}
@@ -366,6 +369,7 @@ const advance=()=>{stop();cur.i++;step()};
 const step=()=>{
   const p=cur.p,s=p.steps[cur.i],a=cur.a,ctl=$('#ctl'),nx=$('#next');
   if(s.type==='chips'&&a[s.key]!=null){cur.i++;return step()} /* already chosen on the card */
+  const ringy=s.type==='breath'||s.type==='timer';$('#vStep').classList.toggle('run',ringy);$('#app').className=ringy?'pf':'p';
   $('#stepTitle').textContent=val(s.t,a);$('#stepSub').textContent=val(s.s,a)||'';
   $('#dots').innerHTML=p.steps.map((_,i)=>`<span class="${i<=cur.i?'on':''}"></span>`).join('');
   ctl.innerHTML='';nx.style.display='';nx.textContent='Next';nx.onclick=advance;
@@ -389,27 +393,40 @@ const step=()=>{
   else if(s.type==='timer'){
     const secs=val(s.secs,a),end=Date.now()+secs*1000;
     nx.textContent='Skip';if(s.dim)document.body.classList.add('still');
-    ctl.innerHTML=`<div class="big" id="cd">${fmt(secs)}</div>`;
+    /* same countdown ring as focus and breathe, with the end time underneath */
+    const at=new Date(end).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+    ctl.innerHTML=`<div class="ring brk"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="rt" cx="100" cy="100" r="88"/><circle class="rp" id="tring" cx="100" cy="100" r="88" pathLength="100" transform="rotate(-90 100 100)"/></svg>
+      <div class="rc"><div class="big" id="cd" role="timer">${fmt(secs)}</div><span aria-label="Ends at ${at}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5v3L2 11.5h12L12.5 9V6A4.5 4.5 0 0 0 8 1.5zM6.2 13a1.8 1.8 0 0 0 3.6 0z"/></svg>${at}</span></div></div>`;
     if(s.sun==='wave'){sun(UP,secs/2);bt=setTimeout(()=>sun(DOWN,secs/2),secs*500)}
     else if(s.sun==='set'){sun(-20,1.5);bt=setTimeout(()=>sun(DOWN+10,secs-2),1600)}
     else if(s.sun==='up')sun(UP,secs);
     else sun(-20,4);
-    tick=setInterval(()=>{const left=(end-Date.now())/1000;$('#cd').textContent=fmt(left);if(left<=0){chime();advance()}},250);
+    tick=setInterval(()=>{const left=(end-Date.now())/1000;$('#cd').textContent=fmt(left);
+      const p=Math.min(1,Math.max(0,1-left/secs)),rem=100*(1-p),rg=$('#tring');rg.style.strokeDasharray=`${rem.toFixed(2)} 100`;rg.style.strokeDashoffset=(-100*p).toFixed(2);rg.style.opacity=rem>.3?1:0;
+      if(left<=0){chime();advance()}},250);
   }
   else if(s.type==='breath'){
     const pat=PAT[s.pat||a.pat],c=cyc(s.pat||a.pat),rounds=s.rounds||Math.max(1,Math.round(a.len*60/c));
-    let r=0,ph=0,pend=0;nx.textContent='Skip';
-    ctl.innerHTML=`<div class="phase" id="pl"></div><div class="big" id="pc"></div><div class="note" id="pr"></div>`;
+    let r=0,ph=0,pend=0,t0=0;const T=rounds*c;nx.textContent='Skip';
+    /* countdown ring for the whole session, like the focus timer; the soft disc inside swells on the in-breath */
+    ctl.innerHTML=`<div class="ring brk brth"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bp" id="bpulse" cx="100" cy="100" r="76"/><circle class="rt" cx="100" cy="100" r="88"/><circle class="rp" id="bring" cx="100" cy="100" r="88" pathLength="100" transform="rotate(-90 100 100)"/></svg>
+      <div class="rc"><span class="pl" id="pl">Get ready</span><div class="big" id="pc" role="timer"></div><span id="pr">${fmt(T)}</span></div></div>`;
     sun(DOWN,1.2);
     const go=()=>{
+      if(!t0)t0=Date.now();
       if(ph>=pat.ph.length){ph=0;r++}
       if(r>=rounds){chime();advance();return}
       const [l,d,y]=pat.ph[ph];sun(y,d);tone(y===UP||y<0?440:330,Math.min(d,2.5),.035);
-      $('#pl').textContent=l;$('#pr').textContent=`Breath ${r+1} of ${rounds}`;pend=Date.now()+d*1000;ph++;
+      const bp=$('#bpulse');bp.style.transitionDuration=d+'s';bp.style.transform=`scale(${y<0?1:.5})`;
+      $('#pl').textContent=l;pend=Date.now()+d*1000;ph++;
       bt=setTimeout(go,d*1000);
     };
     bt=setTimeout(go,1300);
-    tick=setInterval(()=>{const l=Math.ceil((pend-Date.now())/1000);$('#pc').textContent=pend&&l>0?l:''},200);
+    tick=setInterval(()=>{
+      const l=Math.ceil((pend-Date.now())/1000);$('#pc').textContent=pend&&l>0?l:'';
+      if(!t0)return;const el=Math.min(T,(Date.now()-t0)/1000),p=el/T,rg=$('#bring'),rem=100*(1-p);
+      rg.style.strokeDasharray=`${rem.toFixed(2)} 100`;rg.style.strokeDashoffset=(-100*p).toFixed(2);rg.style.opacity=rem>.3?1:0;
+      $('#pr').textContent=`${fmt(T-el)} left`},200);
   }
   else if(s.type==='end'){
     sun(-30,2);nx.textContent='Back home';nx.onclick=()=>go('');
