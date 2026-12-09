@@ -185,6 +185,8 @@ details summary{cursor:pointer;list-style-position:inside}
 .qt b{display:block;font:italic 400 19px/1.4 Fraunces,Georgia,serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qt cite{display:block;margin-top:6px;font:normal 400 13px Figtree,sans-serif;color:var(--mut)}.qt cite::before{content:'— '}
 .run .dots{display:none}
+.tog{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:16px}
+.tog input{width:22px;height:22px;accent-color:var(--acc);margin:0}
 .run{text-align:center}.run .sub{margin-left:auto;margin-right:auto}.run .row{justify-content:center}
 .cust{margin-top:12px}.cust .note b{color:var(--ink);font-size:16px}
 .bars.w div{grid-template-columns:3.4em minmax(0,1fr) 4.8em}
@@ -551,16 +553,23 @@ addEventListener('resize',()=>fitQ());if(document.fonts&&document.fonts.ready)do
 const nextQ=()=>{const c=db.focus;let bag=Array.isArray(c.qbag)?c.qbag.filter(i=>i<QUOTES.length):[];
   if(!bag.length){bag=QUOTES.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag[0]===c.lastQ)bag.push(bag.shift())}
   const q=bag.shift();c.qbag=bag;c.lastQ=q;return q};
+/* Apple devices: hand each countdown to the Clock app through a one-time Shortcut ("Still Timer"),
+   so the iPhone rings at the end even when Still is in the background. Both timers run side by side. */
+const APPLE=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+const ringOn=()=>APPLE&&!!db.focus.ring;
+const ringPhone=secs=>{if(!ringOn())return;const u=`shortcuts://run-shortcut?name=${encodeURIComponent(db.focus.scName||'Still Timer')}&input=text&text=${Math.max(1,Math.round(secs))}`;setTimeout(()=>{location.href=u},400)};
+let fNote='';
 const fStart=()=>{
   const c=db.focus,p=c.preset==='c'?{f:c.f,b:c.b,lb:Math.min(30,c.b*3)}:FP[c.preset],subj=fDraft.trim();
   if(subj)c.subj=[subj,...c.subj.filter(s=>s.toLowerCase()!==subj.toLowerCase())].slice(0,5);
   db.fs={mode:'focus',f:p.f,b:p.b,lb:p.lb,len:p.f,subj,n:0,end:Date.now()+p.f*6e4,q:nextQ()};
-  askNotify();tone(440,1.2,.05);save();fGo();
+  if(!ringOn())askNotify();tone(440,1.2,.05);save();fGo();ringPhone(p.f*60);
 };
-const fNext=()=>{const fs=db.fs;delete fs.left;Object.assign(fs,{mode:'focus',len:fs.f,end:Date.now()+fs.f*6e4,q:nextQ()});tone(440,1.2,.05);save();fGo()};
-const fPause=()=>{const fs=db.fs;if(fs.left!=null){fs.end=Date.now()+fs.left;delete fs.left}else{fs.left=Math.max(0,fs.end-Date.now());fs.end=null}save();renderFocus()};
+const fNext=()=>{const fs=db.fs;delete fs.left;Object.assign(fs,{mode:'focus',len:fs.f,end:Date.now()+fs.f*6e4,q:nextQ()});tone(440,1.2,.05);save();fGo();ringPhone(fs.f*60)};
+const fPause=()=>{const fs=db.fs,was=fs.left!=null;if(was){fs.end=Date.now()+fs.left;delete fs.left}else{fs.left=Math.max(0,fs.end-Date.now());fs.end=null}save();renderFocus();
+  if(ringOn())$('#fmsg').textContent=was?'If you paused the Clock timer, resume it too.':'Pause the timer in the Clock app too.'};
 const fElapsed=fs=>fs.mode==='focus'?+((fs.len*6e4-Math.max(0,fLeft(fs)))/6e4).toFixed(1):0;
-const fEnd=()=>{const fs=db.fs,m=fElapsed(fs);if(m>=1)logFocus(fs,m,Date.now(),false);db.fs=null;save();document.title='Still Water';fGo()};
+const fEnd=()=>{const fs=db.fs,m=fElapsed(fs);if(m>=1)logFocus(fs,m,Date.now(),false);if(ringOn()&&running())fNote='Session ended. Cancel the timer in the Clock app too.';db.fs=null;save();document.title='Still Water';fGo()};
 const fGo=()=>{fLoop();$('#app').className=running()?'pf':'';wake(running());renderFocus()};
 
 const fv=$('#vFocus');
@@ -575,8 +584,8 @@ const renderFocus=()=>{
       <div class="rc"><div class="big" id="fcd" role="timer"></div><span id="fat"></span></div></div>
     <div class="row"><button class="btn" id="fpause">${fs.left!=null?'Resume':'Pause'}</button>${f?'':'<button class="btn ghost" id="fskip">Skip break</button>'}<button class="btn ghost" id="fend">End session</button></div>
     <p class="note" id="fmsg"></p>
-    ${f?(q=>`<blockquote class="qt"><b>“${esc(q[0])}”</b>${q[1]?`<cite>${esc(q[1])}</cite>`:''}</blockquote>`)(QUOTES[fs.q]||QUOTES[0]):'<button class="link" data-go="breathe">Spend the break breathing</button>'}`;
-    fitQ();
+    ${f?(q=>`<blockquote class="qt"><b>“${esc(q[0])}”</b>${q[1]?`<cite>${esc(q[1])}</cite>`:''}</blockquote>`)(QUOTES[fs.q]||QUOTES[0]):`${ringOn()?'<button class="link" id="fbring">Ring my iPhone when the break ends</button><br>':''}<button class="link" data-go="breathe">Spend the break breathing</button>`}`;
+    fitQ();if($('#fbring'))$('#fbring').onclick=()=>ringPhone(Math.max(0,fLeft(fs))/1000);
     $('#fpause').onclick=fPause;if(!f)$('#fskip').onclick=fNext;
     let armed=false;$('#fend').onclick=()=>{
       if(f&&!armed&&fElapsed(fs)>=1){armed=true;const m=fElapsed(fs);$('#fend').textContent='Tap again to stop';$('#fmsg').textContent=m>=5?`You keep a lily pad and ${hm(m)} on today’s total. The lotus only blooms if you finish.`:`${hm(m)} counts toward today, but it is too short for a lily pad.`;return}
@@ -607,6 +616,20 @@ const renderFocus=()=>{
   </div>
   <p class="note" id="fdesc">${p.f} min focus = ${lotN(p.f/LOT)}, then a ${p.b} min break. A ${p.lb} min long break after every 100 min.</p>
   <div class="row"><button class="btn" id="fgo">Start focus</button></div>
+  ${fNote?`<p class="note">${esc(fNote)}</p>`:''}
+  ${APPLE?`<div class="lbl">Alert</div>
+  <label class="tog"><input type="checkbox" id="ringopt"${c.ring?' checked':''}> Ring my iPhone when a block ends</label>
+  <details class="sum"${c.ring?'':' open'}><summary>One-time setup, about 2 minutes</summary>
+  <p class="note">iPhones don’t let web apps ring in the background, so Still starts a Clock timer for you through a Shortcut. Both run side by side and end together.</p>
+  <ol class="setup">
+  <li>Open the <b>Shortcuts</b> app and tap <b>+</b>.</li>
+  <li>Tap the name at the top and call it <b>Still Timer</b>.</li>
+  <li>Add the action <b>Start Timer</b>.</li>
+  <li>Tap its number, choose <b>Shortcut Input</b>, and set the unit to <b>seconds</b>.</li>
+  <li>Tap Done, come back here, turn the switch on and tap <b>Test</b>. A 10-second timer should start.</li>
+  </ol>
+  <p class="note">Each time a block starts, Shortcuts opens for a moment. Tap <b>◀ Still</b> at the top left to come back.</p>
+  <button class="chip" id="rtest">Test</button></details>`:''}
   <div class="lbl">Daily study goal</div>
   <div class="chips">${[60,120,180,240,360].map(g=>`<button class="chip${c.goal===g?' sel':''}" data-g="${g}">${hm(g)}</button>`).join('')}</div>
   <button class="link" data-go="log">History</button>`;
@@ -617,7 +640,8 @@ const renderFocus=()=>{
   const desc=()=>{$('#fdesc').textContent=`${c.f} min focus = ${lotN(c.f/LOT)}, then a ${c.b} min break. A ${Math.min(30,c.b*3)} min long break after every 100 min.`};
   $('#cf').oninput=e=>{c.f=+e.target.value;$('#cfv').textContent=c.f;desc();save()};
   $('#cb').oninput=e=>{c.b=+e.target.value;$('#cbv').textContent=c.b;desc();save()};
-  $('#fgo').onclick=fStart;
+  $('#fgo').onclick=fStart;fNote='';
+  if(APPLE){$('#ringopt').onchange=e=>{c.ring=e.target.checked;save()};$('#rtest').onclick=()=>{const was=c.ring;c.ring=true;ringPhone(10);c.ring=was}}
   sun(-30,2);drawLotus(-1);
 };
 const paintFocus=()=>{

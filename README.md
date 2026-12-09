@@ -29,6 +29,10 @@ Every finished block grows a lotus on the lake for the rest of the day; stopping
 The sun climbs while you focus and sets during the break. The timer keeps time across locking the phone or closing the app.
 Study minutes are tracked separately from mindfulness practice; the log shows the last 7 days, subjects and a study streak.
 
+On iPhone/iPad, turn on "Ring my iPhone when a block ends" in Study focus: with a one-time Shortcut called
+"Still Timer" (action: Start Timer, duration = Shortcut Input seconds), each block also starts a Clock timer,
+so the phone rings at the end even when the app is in the background.
+
 ## iPad and landscape
 
 Turned sideways on a tablet or wider screen (landscape, 700px+), the lake fills the left side and the panel sits on the right,
