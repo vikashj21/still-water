@@ -34,6 +34,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-appl
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #lotus .gold{--pet:#ffd77a;--pet2:#ffb53d}
 #lotus .calm{--pet:#c9c2ff;--pet2:#a99cff}
+#lotus .sky{--pet:#a9d6ff;--pet2:#79bdf5}
+:root[data-theme=dark] #lotus .sky{--pet:#bfe1f4;--pet2:#e1f2fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #lotus .sky{--pet:#bfe1f4;--pet2:#e1f2fb}}
 :root[data-theme=dark] #lotus .calm{--pet:#cbc4f5;--pet2:#e3defc}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #lotus .calm{--pet:#cbc4f5;--pet2:#e3defc}}
 :root[data-theme=dark] #lotus .gold{--pet:#f2d27e;--pet2:#ffe7a6}
@@ -113,6 +116,33 @@ div.fstrip{cursor:default}
 .pick .chip{flex:1}
 .urge2{display:block;width:100%;text-align:left;color:inherit;cursor:pointer}.urge2>span{margin-bottom:0}
 .urge2 b::after{content:" \2192";color:var(--acc)}
+/* to-do */
+.tadd{display:flex;gap:8px;margin-top:16px}.tadd input{flex:1}.tadd .btn{min-height:48px;padding:0 18px}
+.tl{list-style:none;margin:0;padding:0}
+.ti{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;border-bottom:1px solid var(--edge)}
+.ck{width:44px;height:48px;background:none;border:0;cursor:pointer;display:grid;place-items:center;padding:0}
+.ck::before{content:"";width:20px;height:20px;border-radius:7px;border:2px solid var(--mut);box-sizing:border-box}
+.dn .ck::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--bg)}
+.tx{background:none;border:0;text-align:left;padding:12px 4px 12px 0;cursor:pointer;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.dn .tx{color:var(--mut);text-decoration:line-through}
+.ta{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}.ta .chip{min-height:38px;padding:6px 14px;font-size:14px}
+.tcat{display:flex;gap:6px;margin-top:10px}.tcat .chip{min-height:36px;padding:6px 12px;font-size:14px}
+.tl-other .tx{font-size:15px}
+.lbl.tl-study{color:var(--ink);font-weight:700}
+.after{margin-top:6px}.after.lock .tx{color:var(--mut)}.after.lock .ck::before{opacity:.5}
+.hm{display:grid;grid-template-rows:auto repeat(7,auto);grid-auto-flow:column;gap:3px;margin-top:12px}
+.hm .mo{font-size:10px;color:var(--mut);white-space:nowrap;overflow:visible;height:13px;line-height:13px}
+.hm .wd{font-size:9px;color:var(--mut);line-height:1;align-self:center}
+.hm button,.hm .fut{aspect-ratio:1;border-radius:3px;border:0;padding:0;position:relative;cursor:pointer}
+.hm .fut{visibility:hidden}
+.l0{background:var(--card);box-shadow:inset 0 0 0 1px var(--edge)}.l1{background:rgba(255,138,101,.28)}.l2{background:rgba(255,138,101,.5)}.l3{background:rgba(255,138,101,.75)}.l4{background:#ff8a65}
+.hm i{position:absolute;right:1px;bottom:1px;width:4px;height:4px;border-radius:2px;background:var(--ink);opacity:.8}
+.hm .sel{outline:2px solid var(--ink);outline-offset:1px}
+.legend .hl.l0{background:var(--card)}.legend .hl.l1{background:rgba(255,138,101,.28)}.legend .hl.l2{background:rgba(255,138,101,.5)}.legend .hl.l3{background:rgba(255,138,101,.75)}.legend .hl.l4{background:#ff8a65}
+.legend .hl{width:11px;height:11px;border-radius:3px;margin:0}.legend .hd{width:5px;height:5px;border-radius:3px;background:var(--ink);margin-right:6px;vertical-align:1px}
+.dayd b{font:400 20px Fraunces,Georgia,serif}.dm{margin:6px 0 0;color:var(--mut)}.dm span{font:400 26px Fraunces,Georgia,serif;color:var(--ink)}
+ul.done{list-style:none;padding:0;margin:10px 0 0}ul.done li{padding:3px 0 3px 22px;position:relative}ul.done li::before{content:"\2713";position:absolute;left:2px;color:var(--acc)}
+.minor{margin:10px 0 0;font-size:13px;color:var(--mut);border-top:1px solid var(--edge);padding-top:10px}
 /* history */
 .per{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .nav{display:flex;align-items:center;gap:8px}.nav b{font-weight:500;min-width:7.5em;text-align:center}
@@ -247,10 +277,13 @@ details summary{cursor:pointer;list-style-position:inside}
   <div class="panel" id="panel">
     <section class="view on" id="vHome">
       <button class="fstrip" id="fstrip" data-go="focus"></button>
+      <button class="fstrip" id="tstrip" data-go="todo"></button>
       <button class="fstrip" id="cstrip" data-go="calm"></button>
       <div class="fstrip" id="gstrip"></div>
       <button class="link" data-go="log">History: your week and month at a glance</button>
     </section>
+
+    <section class="view" id="vTodo"></section>
 
     <section class="view" id="vGym"></section>
 
@@ -354,7 +387,7 @@ const streakOf=ev=>{const s=new Set(ev.map(e=>dayKey(e.t)));let n=0,d=new Date()
 const streak=()=>streakOf(mind(db.ev));
 const stillMin=ev=>mind(ev).reduce((a,e)=>a+(e.min||0),0);
 const home=()=>{
-  paintStrip();gStrip();
+  paintStrip();gStrip();tStrip();
   const w=week(),m=Math.round(stillMin(w)),st=streak(),days=new Set(mind(db.ev).map(e=>dayKey(e.t)));
   let wk='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);wk+=`<span class="${days.has(dayKey(d))?'on':''}"></span>`}
   $('#cstrip').innerHTML=`<div class="top"><div><b>Breathe &amp; reset</b><span>${db.ev.some(e=>e.ok&&(e.k==='still'||e.k==='breathe')&&dayKey(e.t)===dayKey(Date.now()))?'Done today. A lilac lotus is on the lake.':'Do nothing, or just breathe'}</span></div><em>${m?m+' min':''}</em></div><div class="wk" title="Days you practised this week">${wk}</div>`;
@@ -493,6 +526,7 @@ const drawLotus=extra=>{
   /* a full Do nothing or Breathe session today: one lilac lotus of its own */
   const calmDone=db.ev.some(e=>e.ok&&(e.k==='still'||e.k==='breathe')&&dayKey(e.t)===dayKey(Date.now()));
   if(calmDone)items.push([222,lotusSvg(264,222,1,1,true,'calm')]);
+  if(tAllDone())items.push([254,lotusSvg(306,254,1.05,1,true,'sky')]); /* everything planned for today is done */
   lotG.innerHTML=items.sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');
 };
 
@@ -667,6 +701,84 @@ const paintStrip=()=>{
 };
 
 
+/* to-do: study tasks come first, then other tasks, then an "after study" jot list that opens up once the
+   daily study goal is met. Unfinished study/other tasks roll over. Finishing all of today's study tasks adds
+   a blue lotus. The Record tab is a GitHub-style grid: colour = study, a small dot = anything else. */
+db.todo=Array.isArray(db.todo)?db.todo:[];
+for(const x of db.todo)if(!x.cat)x.cat=x.today===false?'after':'study';
+let tOpen=null,tTab='plan',tCat='study',tSel=null;
+const TCAT={study:'Study',other:'Other',after:'After study'};
+const tNow=()=>dayKey(Date.now());
+const tDoneToday=x=>x.done&&dayKey(x.done)===tNow();
+const tList=c=>db.todo.filter(x=>x.cat===c&&(!x.done||tDoneToday(x))).sort((a,b)=>(!!a.done)-(!!b.done));
+const tAllDone=()=>{const l=tList('study');return l.length>0&&l.every(x=>x.done)};
+const goalLeft=()=>Math.max(0,db.focus.goal-fmin(todayF()));
+const tStrip=()=>{
+  const el=$('#tstrip'),l=tList('study'),d=l.filter(x=>x.done).length,next=l.find(x=>!x.done)||tList('other').find(x=>!x.done);
+  el.innerHTML=`<div class="top"><div><b>To-do</b><span>${l.length&&d===l.length?'Study tasks done. A blue lotus is on the lake.':next?`Next: ${esc(next.t)}`:'Add what you want to study today.'}</span></div><em>${l.length?`${d}/${l.length}`:''}</em></div><div class="prog"><s style="width:${l.length?(d/l.length*100).toFixed(1):0}%"></s></div>`;
+};
+const tRow=x=>`<li class="ti${x.done?' dn':''}"><button class="ck" data-ck="${x.id}" aria-label="${x.done?'Mark not done':'Mark done'}" aria-pressed="${!!x.done}"></button><button class="tx" data-op="${x.id}">${esc(x.t)}</button>
+  ${tOpen===x.id&&!x.done?`<div class="ta">${x.cat==='study'&&!db.fs?`<button class="chip" data-fo="${x.id}">Focus on this</button>`:''}${Object.keys(TCAT).filter(c=>c!==x.cat).map(c=>`<button class="chip" data-mv="${x.id}" data-to="${c}">Move to ${TCAT[c]}</button>`).join('')}<button class="chip" data-rm="${x.id}">Delete</button></div>`:''}</li>`;
+const tSection=(c,title,empty)=>{const l=tList(c);return `<div class="lbl tl-${c}">${title}</div>${l.length?`<ul class="tl tl-${c}">${l.map(tRow).join('')}</ul>`:`<p class="note">${empty}</p>`}`};
+
+/* the record: per-day facts */
+const dayFacts=d=>{const k=dayKey(d),fe=focusEv().filter(e=>dayKey(e.t)===k),me=mind(db.ev).filter(e=>dayKey(e.t)===k&&e.k!=='urge'),tk=db.todo.filter(x=>x.done&&dayKey(x.done)===k),sub={};
+  for(const e of fe){const j=e.subj||'Untitled';sub[j]=(sub[j]||0)+e.min}
+  return {m:fmin(fe),lot:units(fe),sub,st:tk.filter(x=>x.cat==='study'),ot:tk.filter(x=>x.cat!=='study'),gym:gDay(d),calm:Math.round(me.reduce((a,e)=>a+(e.min||0),0))}};
+const recordView=()=>{
+  const W=20,now=new Date(),start=gWeekStart();start.setDate(start.getDate()-7*(W-1));
+  if(!tSel)tSel=dayKey(now);
+  let g='<span></span>'+['M','','W','','F','',''].map(x=>`<span class="wd">${x}</span>`).join(''),tot=0,stk=0,pm=-1;
+  for(let w=0;w<W;w++){const d0=new Date(start);d0.setDate(start.getDate()+7*w);
+    g+=`<span class="mo">${d0.getMonth()!==pm?d0.toLocaleDateString(undefined,{month:'short'}):''}</span>`;pm=d0.getMonth();
+    for(let i=0;i<7;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);const k=dayKey(d);
+      if(d>now){g+='<span class="fut"></span>';continue}
+      const f=dayFacts(d),r=f.m/db.focus.goal,lv=f.m?(r>=1?4:r>=.5?3:r>=.25?2:1):f.st.length?1:0,minor=f.gym==='go'||f.calm>0||f.ot.length>0;
+      tot+=f.m;stk+=f.st.length;
+      g+=`<button class="l${lv}${k===tSel?' sel':''}" data-day="${d.getTime()}" aria-label="${d.toDateString()}: ${f.m?hm(f.m)+' study':'no study'}">${minor?'<i></i>':''}</button>`}}
+  let sel=new Date();for(let w=0;w<W*7;w++){const d=new Date(start);d.setDate(start.getDate()+w);if(dayKey(d)===tSel){sel=d;break}}
+  const f=dayFacts(sel),sr=Object.entries(f.sub).sort((a,b)=>b[1]-a[1]);
+  const minor=[f.gym?`Gym: ${({go:'went',rest:'rest day',skip:'didn’t go'})[f.gym]}`:'',f.calm?`Calm: ${f.calm} min`:'',f.ot.length?`Other: ${f.ot.map(x=>esc(x.t)).join(', ')}`:''].filter(Boolean);
+  return `<p class="note" style="margin-top:16px">${hm(tot)} studied in the last ${W} weeks · ${stk} study task${stk===1?'':'s'} done · ${streakOf(focusEv().filter(e=>e.done))} day study streak</p>
+  <div class="hm" style="grid-template-columns:14px repeat(${W},minmax(0,1fr))">${g}</div>
+  <div class="legend"><span>Less</span>${[0,1,2,3,4].map(l=>`<i class="hl l${l}"></i>`).join('')}<span>More study</span><span><i class="hd"></i>Gym, calm or other tasks</span></div>
+  <div class="sum dayd"><b>${sel.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</b>
+    <p class="dm">${f.m?`<span>${hm(f.m)}</span> studied · ${lotN(f.lot)}`:'<span>No study</span>'}</p>
+    ${sr.length?`<p class="note">${sr.map(([k,m])=>`${esc(k)} ${hm(m)}`).join(' · ')}</p>`:''}
+    ${f.st.length?`<ul class="done">${f.st.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`:''}
+    ${minor.length?`<p class="minor">${minor.join(' · ')}</p>`:''}
+  </div>`;
+};
+
+const todoView=()=>{
+  const v=$('#vTodo'),left=goalLeft(),after=tList('after');
+  v.innerHTML=`<h2 class="ttl">To-do</h2>
+  <div class="chips" style="margin-top:14px">${[['plan','Plan'],['record','Record']].map(([k,l])=>`<button class="chip${tTab===k?' sel':''}" data-tab="${k}">${l}</button>`).join('')}</div>
+  ${tTab==='record'?recordView():`
+  <form class="tadd" id="tadd"><input type="text" id="tnew" maxlength="140" placeholder="${tCat==='study'?'What will you study?':tCat==='other'?'Something else for today':'Something for after studying'}" autocomplete="off" enterkeyhint="done" aria-label="New task"><button class="btn" type="submit">Add</button></form>
+  <div class="tcat">${Object.entries(TCAT).map(([k,l])=>`<button class="chip${tCat===k?' sel':''}" data-cat="${k}">${l}</button>`).join('')}</div>
+  ${tSection('study','Study · first priority','Nothing yet. What will you study today?')}
+  ${tSection('other','Other today','Nothing else today.')}
+  <div class="after${left>0?' lock':''}">
+    <div class="lbl">After study <span class="note">· ${after.length?(left>0?`${hm(left)} of study to go, then these are yours`:'study goal reached. These are yours.'):'jot down what you’ll do once you’re done'}</span></div>
+    ${after.length?`<ul class="tl">${after.map(tRow).join('')}</ul>`:''}
+  </div>`}`;
+  for(const b of v.querySelectorAll('[data-tab]'))b.onclick=()=>{tTab=b.dataset.tab;tOpen=null;todoView()};
+  if(tTab==='record'){for(const b of v.querySelectorAll('[data-day]'))b.onclick=()=>{tSel=dayKey(+b.dataset.day);todoView()};return}
+  for(const b of v.querySelectorAll('[data-cat]'))b.onclick=()=>{tCat=b.dataset.cat;const t=$('#tnew').value;todoView();$('#tnew').value=t;$('#tnew').focus()};
+  const inp=$('#tnew');
+  $('#tadd').onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;
+    db.todo.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,cat:tCat,c:Date.now()});
+    if(db.todo.length>1500)db.todo=db.todo.slice(-1500);
+    save();todoView();$('#tnew').focus()};
+  const find=id=>db.todo.find(x=>x.id===id);
+  for(const b of v.querySelectorAll('[data-ck]'))b.onclick=()=>{const x=find(b.dataset.ck);x.done=x.done?null:Date.now();if(x.done)tone(x.cat==='study'?660:520,.6,.05);tOpen=null;save();todoView();drawLotus(-1);if(x.done&&x.cat==='study'&&tAllDone())chime()};
+  for(const b of v.querySelectorAll('[data-op]'))b.onclick=()=>{tOpen=tOpen===b.dataset.op?null:b.dataset.op;todoView()};
+  for(const b of v.querySelectorAll('[data-mv]'))b.onclick=()=>{find(b.dataset.mv).cat=b.dataset.to;tOpen=null;save();todoView();drawLotus(-1)};
+  for(const b of v.querySelectorAll('[data-rm]'))b.onclick=()=>{db.todo=db.todo.filter(x=>x.id!==b.dataset.rm);tOpen=null;save();todoView();drawLotus(-1)};
+  for(const b of v.querySelectorAll('[data-fo]'))b.onclick=()=>{fDraft=find(b.dataset.fo).t;tOpen=null;go('focus')};
+};
+
 /* gym: one mark per day, went / rest day / didn't go. Stored in db.gym by day key */
 db.gym=db.gym&&typeof db.gym==='object'?db.gym:{};
 const GYM=[['go','Went'],['rest','Rest day'],['skip','Didn’t go']];
@@ -717,7 +829,7 @@ const agg=(s,e)=>{
   const day={},sub={};for(const x of fe){const k=dayKey(x.t);day[k]=(day[k]||0)+x.min;const j=x.subj||'Untitled';sub[j]=(sub[j]||0)+x.min}
   const md=new Set(me.map(x=>dayKey(x.t))),g={go:0,rest:0,skip:0},now=new Date();
   for(const d=new Date(s);d<e&&d<=now;d.setDate(d.getDate()+1)){const v=gDay(d);if(v)g[v]++}
-  return {ev,fe,me,ur,day,sub,md,g,mins:fmin(fe),lot:units(fe),sd:Object.keys(day).length,goal:Object.values(day).filter(m=>m>=db.focus.goal).length,
+  return {s,e,ev,fe,me,ur,day,sub,md,g,mins:fmin(fe),lot:units(fe),sd:Object.keys(day).length,goal:Object.values(day).filter(m=>m>=db.focus.goal).length,
     mm:Math.round(mind(ev).reduce((a,x)=>a+(x.min||0),0)),drop:ur.length?ur.reduce((a,x)=>a+(x.b-x.a),0)/ur.length:0};
 };
 const delta=(a,b,f,unit)=>{const d=a-b;if(!a&&!b)return '';return d===0?`same as ${unit}`:`${d>0?'+':'−'}${f(Math.abs(d))} vs ${unit}`};
@@ -727,6 +839,7 @@ const summary=(a,p,last)=>{
   if(a.mins||p.mins){const d=a.mins-p.mins;if(Math.abs(d)>=5)out.push(`That is ${hm(Math.abs(d))} ${d>0?'more':'less'} than ${last}.`)}
   out.push(a.g.go||a.g.rest||a.g.skip?`Gym: went ${pl(a.g.go,'time')}${a.g.rest?`, ${pl(a.g.rest,'rest day')}`:''}${a.g.skip?`, missed ${a.g.skip}`:''}.`:'No gym days marked.');
   out.push(a.mm||a.ur.length?`Mindfulness: ${a.mm} min over ${pl(a.md.size,'day')}${a.ur.length?`, ${pl(a.ur.length,'urge')} surfed`:''}.`:'No mindfulness practice.');
+  {const d=db.todo.filter(x=>x.done&&x.done>=a.s&&x.done<a.e),n=d.filter(x=>x.cat==='study').length,o=d.length-n;out.push(d.length?`Tasks: ${n} study${o?`, ${o} other`:''} done.`:'No tasks ticked off.')}
   return out.join(' ');
 };
 const SHORT={go:'Went',rest:'Rest',skip:'Missed'};
@@ -792,6 +905,7 @@ const route=()=>{
   wake(false);
   if(h==='focus'){show('vFocus');fGo();return}
   if(h==='log'){$('#app').className='lg';show('vLog');logView();sun(-30,2);return}
+  if(h==='todo'){$('#app').className='lg';show('vTodo');todoView();sun(-30,2);return}
   if(h==='gym'){$('#app').className='lg';show('vGym');gymView();sun(-30,2);return}
   if(h==='calm'){$('#app').className='lg';show('vCalm');calm();sun(-30,2);return}
   $('#app').className='';show('vHome');home();sun(hr>=21||hr<5?40:hr<9?20:-30,2);
