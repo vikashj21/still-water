@@ -33,6 +33,14 @@ On iPhone/iPad, turn on "Ring my iPhone when a block ends" in Study focus: with 
 "Still Timer" (action: Start Timer, duration = Shortcut Input seconds), each block also starts a Clock timer,
 so the phone rings at the end even when the app is in the background.
 
+## Calendar
+
+The Calendar tab opens on a Day view like the iPhone Calendar: a week strip, an hour timeline with your events,
+a red now line, and a coral rail where you actually studied. Tap + Add or an empty hour to add an event (Study, Meeting, Other).
+In To-do, a task's Schedule button puts it on today's timeline; ticking the task marks the block done.
+To bring in your iPhone Calendar, make a "Still Calendar" Shortcut (steps are in the app under iPhone Calendar)
+that copies upcoming events as `start|end|title|all day` lines, then tap Paste events.
+
 ## iPad and landscape
 
 Turned sideways on a tablet or wider screen (landscape, 700px+), the lake fills the left side and the panel sits on the right,
