@@ -111,6 +111,8 @@ div.fstrip{cursor:default}
 .pick b{display:block;font:400 26px/1.15 Fraunces,Georgia,serif}
 .pick>span{display:block;color:var(--mut);font-size:15px;margin:4px 0 14px}
 .pick .chip{flex:1}
+.urge2{display:block;width:100%;text-align:left;color:inherit;cursor:pointer}.urge2>span{margin-bottom:0}
+.urge2 b::after{content:" \2192";color:var(--acc)}
 /* history */
 .per{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .nav{display:flex;align-items:center;gap:8px}.nav b{font-weight:500;min-width:7.5em;text-align:center}
@@ -244,7 +246,6 @@ details summary{cursor:pointer;list-style-position:inside}
 
   <div class="panel" id="panel">
     <section class="view on" id="vHome">
-      <button class="urge" data-go="urge"><b>I&#8217;m about to scroll</b><span>Ride the urge out for 90 seconds instead</span></button>
       <button class="fstrip" id="fstrip" data-go="focus"></button>
       <button class="fstrip" id="cstrip" data-go="calm"></button>
       <div class="fstrip" id="gstrip"></div>
@@ -256,6 +257,7 @@ details summary{cursor:pointer;list-style-position:inside}
     <section class="view" id="vCalm">
       <h2 class="ttl">Breathe &amp; reset</h2>
       <div id="cards"></div>
+      <button class="pick urge2" data-go="urge"><b>About to scroll?</b><span>Ride the urge out for 90 seconds instead.</span></button>
       <p class="note" id="stats" style="margin-top:18px"></p>
     </section>
 
@@ -795,7 +797,7 @@ const route=()=>{
   $('#app').className='';show('vHome');home();sun(hr>=21||hr<5?40:hr<9?20:-30,2);
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
-$('#back').onclick=()=>{const h=location.hash.slice(1).split('-')[0];go(CARDS.some(c=>c[0]===h)?'calm':'')};
+$('#back').onclick=()=>{const h=location.hash.slice(1).split('-')[0];go(h==='urge'||CARDS.some(c=>c[0]===h)?'calm':'')};
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(cur&&location.hash.slice(1).split('-')[0]===cur.k)wake(true);if(db.fs){fUpdate();if(location.hash==='#focus'&&running())wake(true)}});
 route();fLoop();
