@@ -381,6 +381,7 @@ details summary{cursor:pointer;list-style-position:inside}
       <h2 class="ttl">Breathe &amp; reset</h2>
       <div id="cards"></div>
       <button class="pick urge2" data-go="urge"><b>About to scroll?</b><span>Ride the urge out for 90 seconds instead.</span></button>
+      <button class="pick urge2" data-go="block"><b>App blocker</b><span>Lock social apps until you have breathed first.</span></button>
       <p class="note" id="stats" style="margin-top:18px"></p>
     </section>
 
@@ -392,6 +393,10 @@ details summary{cursor:pointer;list-style-position:inside}
     </section>
 
     <section class="view" id="vFocus"></section>
+
+    <section class="view" id="vGate"></section>
+
+    <section class="view" id="vBlock"></section>
 
     <section class="view" id="vLog"></section>
   </div>
@@ -477,7 +482,7 @@ const hr=new Date().getHours();
 $('#greet').textContent=hr<5?'Still night':hr<12?'Good morning':hr<17?'Good afternoon':hr<22?'Good evening':'Late evening';
 $('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 /* mindfulness events vs study (focus) events are counted separately */
-const mind=ev=>ev.filter(e=>e.k!=='focus');
+const mind=ev=>ev.filter(e=>e.k!=='focus'&&e.k!=='gate');
 const week=()=>mind(db.ev).filter(e=>e.t>Date.now()-7*864e5);
 const streakOf=ev=>{const s=new Set(ev.map(e=>dayKey(e.t)));let n=0,d=new Date();if(!s.has(dayKey(d)))d.setDate(d.getDate()-1);while(s.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n};
 const streak=()=>streakOf(mind(db.ev));
@@ -1129,7 +1134,7 @@ const logView=()=>{
   <ol class="setup">
   <li>In Safari: Share &rarr; <b>Add to Home Screen</b>. Put Still where Instagram used to be.</li>
   <li>Move Instagram, LinkedIn, YouTube and news apps off the first screen, into a folder on the last page.</li>
-  <li>Shortcuts app &rarr; Automation &rarr; New &rarr; <b>App</b> &rarr; choose those apps &rarr; <b>Is Opened</b>, Run Immediately &rarr; action <b>Open URLs</b> with:<br><code id="u">${esc(url)}</code> <button class="chip" id="cp" style="margin-top:8px">Copy link</button><br>Every time you open a feed, the urge surf opens on top. Finish it, then decide.</li>
+  <li>Lock those apps behind a breath: <button class="link" data-go="block">set up the App blocker</button>. Or, simpler, Shortcuts &rarr; Automation &rarr; <b>App</b> &rarr; <b>Is Opened</b> &rarr; <b>Open URLs</b> with this link, which opens the urge surf every time:<br><code id="u">${esc(url)}</code> <button class="chip" id="cp" style="margin-top:8px">Copy link</button></li>
   <li>Screen Time &rarr; App Limits: 15 minutes a day for Social and News.</li>
   </ol></details>
   <div class="row"><button class="btn ghost" id="wipe">Erase all history</button></div>`;
@@ -1140,12 +1145,105 @@ const logView=()=>{
   let armed=false;$('#wipe').onclick=()=>{if(!db.ev.length&&!Object.keys(db.gym).length)return;if(!armed){armed=true;$('#wipe').textContent='Tap again: erases study, gym and practice history';return}db.ev=[];db.gym={};save();logView()};
 };
 
+/* app blocker. iPhone doesn't let a web app block other apps, so two Shortcuts do it:
+   an automation runs "Still Gate" when a social app opens; unless a pass is still valid it opens #gate here.
+   After a slow breath "Still Pass" saves the time and opens the app; Still Gate lets it through for 10 min after that.
+   Links: #gate, #gate-30 (seconds of breathing), #gate-youtube, #gate-youtube-30. */
+const GA={instagram:['Instagram','instagram://'],youtube:['YouTube','youtube://'],tiktok:['TikTok','snssdk1233://'],x:['X','twitter://'],reddit:['Reddit','reddit://'],linkedin:['LinkedIn','linkedin://']};
+db.gate=Object.assign({secs:30},db.gate||{});
+const PASS=10; /* minutes an app stays open after the breath; must match the 10 in Still Gate */
+const gateEv=()=>db.ev.filter(e=>e.k==='gate');
+const gateToday=()=>{const k=dayKey(Date.now()),td=gateEv().filter(e=>dayKey(e.t)===k),op=td.filter(e=>e.open).length;return {n:td.length,op,no:td.length-op}};
+const gv=$('#vGate');let gs=null;
+const gLog=(open,pass)=>{const e={t:Date.now(),k:'gate',open};if(gs.app)e.app=gs.app;if(pass)e.pass=pass;db.ev.push(e);if(db.ev.length>3000)db.ev=db.ev.slice(-3000);save()};
+const gate=(app,secs)=>{stop();gs={app:GA[app]?app:null,secs:Math.min(300,Math.max(5,secs||db.gate.secs))};$('#app').className='pf';show('vGate');wake(true);gBreathe()};
+/* breathe in 4, out 6, with the sun; no skip, only "Never mind" */
+const gBreathe=()=>{
+  const ph=[['Breathe in',4,UP],['Breathe out',6,DOWN]],rounds=Math.max(1,Math.round(gs.secs/10)),T=rounds*10,n=gs.app?GA[gs.app][0]:'';
+  gv.innerHTML=`<h2 class="ttl">${n?`Opening ${esc(n)}?`:'Pause first'}</h2>
+  <p class="sub">Breathe with the sun for ${T} seconds, then decide.</p>
+  <div class="ring brk brth"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bp" id="gpulse" cx="100" cy="100" r="76"/><circle class="rt" cx="100" cy="100" r="88"/><circle class="rp" id="gring" cx="100" cy="100" r="88" pathLength="100" transform="rotate(-90 100 100)"/></svg>
+    <div class="rc"><span class="pl" id="gpl">Get ready</span><div class="big" id="gpc" role="timer"></div><span id="gpr">${fmt(T)}</span></div></div>
+  <div class="row"><button class="btn ghost" id="gno">Never mind</button></div>`;
+  $('#gno').onclick=gNo;sun(DOWN,1.2);
+  let r=0,i=0,pend=0,t0=0;
+  const nx=()=>{if(!t0)t0=Date.now();if(i>=ph.length){i=0;r++}
+    if(r>=rounds){chime();gAsk();return}
+    const [l,d,y]=ph[i++];sun(y,d);tone(y===UP?440:330,Math.min(d,2.5),.035);
+    const bp=$('#gpulse');bp.style.transitionDuration=d+'s';bp.style.transform=`scale(${y===UP?1:.5})`;
+    $('#gpl').textContent=l;pend=Date.now()+d*1000;bt=setTimeout(nx,d*1000)};
+  bt=setTimeout(nx,1300);
+  tick=setInterval(()=>{const l=Math.ceil((pend-Date.now())/1000);$('#gpc').textContent=pend&&l>0?l:'';
+    if(!t0)return;const el=Math.min(T,(Date.now()-t0)/1000),p=el/T,rg=$('#gring'),rem=100*(1-p);
+    rg.style.strokeDasharray=`${rem.toFixed(2)} 100`;rg.style.strokeDashoffset=(-100*p).toFixed(2);rg.style.opacity=rem>.3?1:0;
+    $('#gpr').textContent=`${fmt(T-el)} left`},200);
+};
+/* after the breath: let it go (the big button) or open the app for 10 minutes */
+const gAsk=()=>{
+  stop();wake(false);sun(-30,2);const a=gs.app,t=gateToday();
+  gv.innerHTML=`<h2 class="ttl">${a?`Still want ${esc(GA[a][0])}?`:'Still want to scroll?'}</h2>
+  <p class="sub">${t.n?`Today: ${t.no} let go, ${t.op} opened.`:'Your breathing is slower now. You choose.'}</p>
+  <div class="row"><button class="btn" id="gno">No, I’m good</button></div>
+  ${a?`<div class="row"><button class="btn ghost" id="gopen">Open ${esc(GA[a][0])} for ${PASS} min</button></div>`
+  :`<div class="lbl">Open for ${PASS} min</div>
+  <div class="chips">${Object.entries(GA).map(([k,[n]])=>`<button class="chip" data-ga="${k}">${esc(n)}</button>`).join('')}</div>`}`;
+  $('#gno').onclick=gNo;
+  for(const b of gv.querySelectorAll('[data-ga]'))b.onclick=()=>{gs.app=b.dataset.ga;gOpen()};
+  if(a)$('#gopen').onclick=gOpen;
+};
+const gNo=()=>{stop();wake(false);gLog(false);sun(-30,2);const t=gateToday();
+  gv.innerHTML=`<h2 class="ttl">Good call</h2>
+  <p class="sub">${t.no===1?'First one let go today.':`${t.no} let go today.`} The urge passes, the time stays yours.</p>
+  <div class="row"><button class="btn" data-go="">Back home</button><button class="btn ghost" data-go="still-2">Do nothing for 2 min</button></div>`};
+const gOpen=()=>{const [n,url]=GA[gs.app];gLog(true,PASS);
+  location.href=`shortcuts://run-shortcut?name=${encodeURIComponent('Still Pass')}&input=text&text=${encodeURIComponent(url)}`;
+  gv.innerHTML=`<h2 class="ttl">${esc(n)} for ${PASS} min</h2>
+  <p class="sub">It locks again at ${tm(Date.now()+PASS*6e4)}. If it didn’t open, finish the setup under Breathe &amp; reset, App blocker.</p>
+  <div class="row"><button class="btn ghost" data-go="">Back home</button></div>`};
+/* settings and the one-time iPhone setup */
+const blockView=()=>{
+  const g=db.gate,link=location.href.split('#')[0]+'#gate-'+g.secs,t=gateToday();
+  $('#vBlock').innerHTML=`<h2 class="ttl">App blocker</h2>
+  <p class="sub">Social apps open only after a slow breath. Then you get ${PASS} minutes, and they lock again.</p>
+  ${t.n?`<div class="figs"><div><b>${t.no}</b>let go today</div><div><b>${t.op}</b>opened today</div></div>`:''}
+  <div class="lbl">Breathe before unlocking</div>
+  <div class="chips">${[15,30,60].map(s=>`<button class="chip${g.secs===s?' sel':''}" data-gs="${s}">${s} sec</button>`).join('')}</div>
+  <div class="row"><button class="btn ghost" data-go="gate-youtube-${g.secs}">Try it</button></div>
+  <details class="sum" style="margin-top:22px"${gateEv().length?'':' open'}><summary><b>Set up on iPhone, about 3 minutes</b></summary>
+  <p class="note">iPhone doesn’t let web apps block other apps, so two small Shortcuts do the locking: <b>Still Gate</b> sends you here when a blocked app opens, and <b>Still Pass</b> lets it through for ${PASS} minutes.</p>
+  <div class="lbl">1. Shortcut “Still Pass” (2 actions)</div>
+  <ol class="setup">
+  <li>In <b>Shortcuts</b> tap <b>+</b> and name it <b>Still Pass</b>.</li>
+  <li>Add <b>Save File</b> with <b>Current Date</b>. Turn <b>Ask Where to Save</b> off, path <b>still-pass.txt</b>, turn <b>Overwrite If File Exists</b> on.</li>
+  <li>Add <b>Open URLs</b> with <b>Shortcut Input</b>.</li>
+  </ol>
+  <div class="lbl">2. Shortcut “Still Gate” (4 actions)</div>
+  <ol class="setup">
+  <li>Tap <b>+</b> and name it <b>Still Gate</b>.</li>
+  <li>Add <b>Get File from Folder</b>: Shortcuts, path <b>still-pass.txt</b>.</li>
+  <li>Add <b>Get Time Between Dates</b>: from <b>File</b> to <b>Current Date</b>, in <b>Minutes</b>.</li>
+  <li>Add <b>If</b>: Time Between Dates <b>is less than</b> <b>${PASS}</b>. Inside it add <b>Stop This Shortcut</b>.</li>
+  <li>Below <b>End If</b>, add <b>Open URLs</b> with this link:<br><code>${esc(link)}</code> <button class="chip" id="gcp" style="margin-top:8px">Copy link</button></li>
+  </ol>
+  <div class="lbl">3. Automation</div>
+  <ol class="setup">
+  <li>Shortcuts &rarr; <b>Automation</b> &rarr; <b>+</b> &rarr; <b>App</b>. Choose Instagram, YouTube and any others, tick <b>Is Opened</b> and <b>Run Immediately</b>.</li>
+  <li>Add the action <b>Run Shortcut</b>: <b>Still Gate</b>.</li>
+  </ol>
+  <div class="lbl">4. Once</div>
+  <ol class="setup"><li>Tap <b>Try it</b> above, breathe, and open YouTube. That runs Still Pass for the first time and creates its file.</li></ol>
+  <p class="note">Change the breathing time? Copy the link again into Still Gate.</p></details>`;
+  for(const b of $('#vBlock').querySelectorAll('[data-gs]'))b.onclick=()=>{g.secs=+b.dataset.gs;save();blockView()};
+  $('#gcp').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#gcp').textContent='Copied'}catch(e){$('#gcp').textContent='Select the link and copy it'}};
+};
+
 /* routing on #name, so a Shortcut can open straight into #urge */
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 const route=()=>{
   stop();const h=location.hash.slice(1);
   settle();drawLotus(-1);
   {const t=['todo','cal','log'].includes(h)?h:'';for(const b of document.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.t===t)}
+  if(h==='gate'||h.startsWith('gate-')){const q=h.split('-').slice(1);return gate(q.find(x=>GA[x]),+(q.find(x=>/^\d+$/.test(x))||0))}
   if(P[h])return start(h);
   const [pk,pl]=h.split('-');if(P[pk]&&/^\d+$/.test(pl||''))return start(pk,{len:pl});
   wake(false);
@@ -1155,10 +1253,11 @@ const route=()=>{
   if(h==='todo'){$('#app').className='tb';show('vTodo');todoView();sun(-30,2);return}
   if(h==='gym'){$('#app').className='lg';show('vGym');gymView();sun(-30,2);return}
   if(h==='calm'){$('#app').className='lg';show('vCalm');calm();sun(-30,2);return}
+  if(h==='block'){$('#app').className='lg';show('vBlock');blockView();sun(-30,2);return}
   $('#app').className='';show('vHome');home();sun(hr>=21||hr<5?40:hr<9?20:-30,2);
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
-$('#back').onclick=()=>{const h=location.hash.slice(1).split('-')[0];go(h==='urge'||CARDS.some(c=>c[0]===h)?'calm':'')};
+$('#back').onclick=()=>{const h=location.hash.slice(1).split('-')[0];go(h==='urge'||h==='block'||CARDS.some(c=>c[0]===h)?'calm':'')};
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(cur&&location.hash.slice(1).split('-')[0]===cur.k)wake(true);if(db.fs){fUpdate();if(location.hash==='#focus'&&running())wake(true)}});
 route();fLoop();

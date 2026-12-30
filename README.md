@@ -22,6 +22,15 @@ Shortcuts → Automation → New → App → pick Instagram, LinkedIn, YouTube, 
 
 Direct links: `#urge`, `#focus`, `#calm`, `#gym`, `#log`, `#breathe`, `#still`, or with a length: `#still-5`, `#breathe-3`.
 
+## App blocker
+
+Breathe & reset → App blocker locks social apps behind a slow breath (15, 30 or 60 s, no skip).
+Afterwards you either let it go or open the app for 10 minutes; then it locks again.
+iPhone doesn't let web apps block apps, so two Shortcuts do it (steps are in the app):
+"Still Gate" runs from an App "Is Opened" automation and opens `#gate-30` unless Still Pass ran in the last 10 minutes;
+"Still Pass" saves the current time to `still-pass.txt` and opens the app by its URL scheme.
+Links: `#gate`, `#gate-30` (seconds), `#gate-youtube`, `#gate-youtube-30`.
+
 ## Study focus
 
 Pomodoro blocks (tap a 25/5 or 50/10 block, switchable between blocks; long break every 100 min) with a daily study goal.
