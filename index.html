@@ -259,6 +259,8 @@ details summary{cursor:pointer;list-style-position:inside}
 .win input:focus{outline:none;border-bottom-color:var(--acc)}
 .wsp{flex:1;min-width:40px;height:30px}.wsp polyline{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.wsp circle{fill:var(--acc)}
 .wrow em,.fstrip .wrow em{font:600 15px/1.2 Figtree,system-ui,sans-serif;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.wrow em small{display:block;font-size:11px;color:var(--mut)}
+.ssp{flex:1;min-width:40px;height:30px}.ssp rect{fill:var(--mut);opacity:.45}.ssp rect.met{fill:var(--acc);opacity:.75}.ssp rect.td{fill:var(--acc);opacity:1}
+.ssp line{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 3;opacity:.35;vector-effect:non-scaling-stroke}
 .wbig .wsp{display:block;width:100%;height:90px;margin-top:10px}
 /* weight marks: coral = a change toward the goal */
 .good{color:var(--acc)}.off{color:var(--mut)}
@@ -828,12 +830,19 @@ const paintFocus=()=>{
     if(at.dataset.t!==t){at.dataset.t=t;at.innerHTML=fs.left!=null?t:`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5v3L2 11.5h12L12.5 9V6A4.5 4.5 0 0 0 8 1.5zM6.2 13a1.8 1.8 0 0 0 3.6 0z"/></svg>${t}`;at.setAttribute('aria-label',fs.left!=null?t:'Ends at '+t)}}
   if(fs.mode==='focus'){sun(45+(UP-45)*p,1);drawLotus(p*fs.len/LOT);const bl=$("#fblk");if(bl)bl.textContent="Block "+curBlock(fs)}else{sun(UP+(DOWN-UP)*p,1);drawLotus(-1)}
 };
+/* study trend for the home card: one bar per day, a faint line at the daily goal, today in coral */
+const sTrend=n=>{const byDay={};for(const e of focusEv())if(e.t>Date.now()-(n+1)*864e5){const k=dayKey(e.t);byDay[k]=(byDay[k]||0)+e.min}
+  const ms=[];for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);ms.push(byDay[dayKey(d)]||0)}
+  const tot=ms.reduce((a,b)=>a+b,0);if(!tot)return '';
+  const g=db.focus.goal,top=Math.max(g,...ms),W=n*10,H=30,y=m=>H-Math.max(1.5,m/top*H);
+  const bars=ms.map((m,i)=>`<rect class="${i===n-1?'td':m>=g?'met':''}" x="${i*10+2}" y="${y(m).toFixed(1)}" width="6" height="${(H-y(m)).toFixed(1)}" rx="1.5"/>`).join('');
+  return `<div class="wrow srow"><span>Study</span><svg class="ssp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}"/>${bars}</svg><em>${hm(tot)}<small>last ${n} days</small></em></div>`};
 const paintStrip=()=>{
   const el=$('#fstrip'),fs=db.fs,td=todayF(),mins=fmin(td),g=db.focus.goal,lot=units(td);let t,s,r='',p=Math.min(100,mins/g*100);
   if(running()){const left=Math.max(0,fLeft(fs));t=fs.mode==='focus'?'Focusing'+(fs.subj?': '+fs.subj:''):'On a break';s=fs.left!=null?'Paused':fs.mode==='focus'?`Block ${curBlock(fs)}, a lotus is growing`:'Back to it soon';r=fmt(left/1000);p=(1-left/(fs.len*6e4))*100}
   else if(fs){t='Ready for the next block';s=`${blkN(lot)} done today, ${hm(mins)}`}
   else{t='Study focus';s=mins?`${hm(mins)} of ${hm(g)} today`:`Goal ${hm(g)} today. Every 25 min grows a lotus.`;if(lot)r=lotN(lot)}
-  el.innerHTML=`<div class="top"><div><b>${esc(t)}</b><span>${esc(s)}</span></div><em>${esc(r)}</em></div><div class="prog"><s style="width:${p.toFixed(1)}%"></s></div>`;
+  el.innerHTML=`<div class="top"><div><b>${esc(t)}</b><span>${esc(s)}</span></div><em>${esc(r)}</em></div><div class="prog"><s style="width:${p.toFixed(1)}%"></s></div>${sTrend(7)}`;
   /* the bud keeps growing on the home lake while a block runs */
   drawLotus(running()&&fs.mode==="focus"?Math.max(0,p/100)*fs.len/LOT:-1);
 };
