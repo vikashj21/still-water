@@ -259,6 +259,11 @@ details summary{cursor:pointer;list-style-position:inside}
 .win input:focus{outline:none;border-bottom-color:var(--acc)}
 .wsp{flex:1;min-width:40px;height:30px}.wsp polyline{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.wsp circle{fill:var(--acc)}
 .wrow em,.fstrip .wrow em{font:600 15px/1.2 Figtree,system-ui,sans-serif;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.wrow em small{display:block;font-size:11px;color:var(--mut)}
+/* compact gym card on Today, about as tall as the study card */
+#gstrip .top{margin-bottom:10px}
+#gstrip .seg{gap:6px;margin-bottom:10px}#gstrip .seg button{min-height:36px;border-radius:12px;font-size:14px}
+#gstrip .wk span{height:6px}
+#gstrip .wrow{margin-top:10px;padding-top:8px}#gstrip .win input{font-size:20px}
 .ssp{flex:1;min-width:40px;height:30px}.ssp rect{fill:var(--mut);opacity:.45}.ssp rect.met{fill:var(--acc);opacity:.75}.ssp rect.td{fill:var(--acc);opacity:1}
 .ssp line{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 3;opacity:.35;vector-effect:non-scaling-stroke}
 .wbig .wsp{display:block;width:100%;height:90px;margin-top:10px}
@@ -1076,7 +1081,7 @@ const gMark=v=>{gSet(new Date(),gDay(new Date())===v?'':v);if(v==='go'&&gDay(new
 const gStrip=()=>{
   const el=$('#gstrip'),t=gDay(new Date()),s=gStats();
   let wk='';for(let d=gWeekStart(),i=0;i<7;i++,d.setDate(d.getDate()+1))wk+=`<span class="${gDay(d)}"></span>`;
-  el.innerHTML=`<button class="gh" data-go="gym"><div class="top"><div><b>Gym</b><span>${t==='go'?'Done for today. A gold lotus is on the lake.':t==='rest'?'Rest day today':t==='skip'?'Not today. Tomorrow.':'Did you go today?'}</span></div><em>${s.wk?s.wk+' this week':''}</em></div></button>
+  el.innerHTML=`<button class="gh" data-go="gym"><div class="top"><div><b>Gym</b></div><em>${s.wk?s.wk+' this week':''}</em></div></button>
   <div class="seg">${GYM.map(([k,l])=>`<button class="${k}${t===k?' sel':''}" data-g="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>
   <div class="wk" title="This week, Monday to Sunday">${wk}</div>
   ${wRow(14)}`;
