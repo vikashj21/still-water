@@ -24,7 +24,7 @@ Direct links: `#urge`, `#focus`, `#calm`, `#gym`, `#log`, `#breathe`, `#still`, 
 
 ## Study focus
 
-Pomodoro blocks (25/5, 50/10 or custom, long break every 4th block) with a daily study goal.
+Pomodoro blocks (tap a 25/5 or 50/10 block, switchable between blocks; long break every 100 min) with a daily study goal.
 Every finished block grows a lotus on the lake for the rest of the day; stopping after 5+ minutes leaves a lily pad.
 The sun climbs while you focus and sets during the break. The timer keeps time across locking the phone or closing the app.
 Study minutes are tracked separately from mindfulness practice; the log shows the last 7 days, subjects and a study streak.

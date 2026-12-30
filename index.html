@@ -291,7 +291,12 @@ details summary{cursor:pointer;list-style-position:inside}
 .tog{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:16px}
 .tog input{width:22px;height:22px;accent-color:var(--acc);margin:0}
 .run{text-align:center}.run .sub{margin-left:auto;margin-right:auto}.run .row{justify-content:center}
-.cust{margin-top:12px}.cust .note b{color:var(--ink);font-size:16px}
+/* focus block picker: two big tappable cards */
+.blks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.blk{border:1px solid var(--edge);background:var(--card);color:var(--ink);border-radius:18px;padding:16px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.blk b{font:400 40px/1 Fraunces,Georgia,serif}.blk b small{font:500 15px system-ui,sans-serif;margin-left:4px}
+.blk span{font-size:13px;color:var(--mut)}
+.blk.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}.blk.sel span{color:var(--bg);opacity:.75}
 .bars.w div{grid-template-columns:3.4em minmax(0,1fr) 4.8em}
 .bars.s div{grid-template-columns:7.5em minmax(0,1fr) 4.8em}.bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bars s.z{background:var(--edge);width:4px!important}
@@ -562,6 +567,9 @@ const step=()=>{
    a block stopped after 5+ minutes leaves a lily pad. Timing uses timestamps, so it
    survives the phone locking or the app being closed. Active session lives in db.fs. */
 const FP={'25':{f:25,b:5,lb:15},'50':{f:50,b:10,lb:20}};
+/* the chosen block length; an old 'Custom' choice falls back to 25 */
+const fPre=()=>FP[db.focus.preset]||FP['25'];
+const blkPick=()=>`<div class="blks">${Object.entries(FP).map(([k,p])=>`<button class="blk${fPre()===p?' sel':''}" data-p="${k}" aria-pressed="${fPre()===p}"><b>${p.f}<small>min</small></b><span>${p.b} min break · ${lotN(p.f/LOT)}</span></button>`).join('')}</div>`;
 db.focus=Object.assign({goal:120,preset:'25',f:40,b:8,subj:[]},db.focus||{});
 let fDraft=db.focus.subj[0]||'';
 const hm=m=>{m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'')};
@@ -674,12 +682,12 @@ const ringOn=()=>APPLE&&!!db.focus.ring;
 const ringPhone=secs=>{if(!ringOn())return;const u=`shortcuts://run-shortcut?name=${encodeURIComponent(db.focus.scName||'Still Timer')}&input=text&text=${Math.max(1,Math.round(secs))}`;setTimeout(()=>{location.href=u},400)};
 let fNote='';
 const fStart=()=>{
-  const c=db.focus,p=c.preset==='c'?{f:c.f,b:c.b,lb:Math.min(30,c.b*3)}:FP[c.preset],subj=fDraft.trim();
+  const c=db.focus,p=fPre(),subj=fDraft.trim();
   if(subj)c.subj=[subj,...c.subj.filter(s=>s.toLowerCase()!==subj.toLowerCase())].slice(0,5);
   db.fs={mode:'focus',f:p.f,b:p.b,lb:p.lb,len:p.f,subj,n:0,end:Date.now()+p.f*6e4,q:nextQ()};
   if(!ringOn())askNotify();tone(440,1.2,.05);save();fGo();ringPhone(p.f*60);
 };
-const fNext=()=>{const fs=db.fs;delete fs.left;Object.assign(fs,{mode:'focus',len:fs.f,end:Date.now()+fs.f*6e4,q:nextQ()});tone(440,1.2,.05);save();fGo();ringPhone(fs.f*60)};
+const fNext=()=>{const fs=db.fs,p=fPre();delete fs.left;Object.assign(fs,{f:p.f,b:p.b,lb:p.lb});Object.assign(fs,{mode:'focus',len:fs.f,end:Date.now()+fs.f*6e4,q:nextQ()});tone(440,1.2,.05);save();fGo();ringPhone(fs.f*60)};
 const fPause=()=>{const fs=db.fs,was=fs.left!=null;if(was){fs.end=Date.now()+fs.left;delete fs.left}else{fs.left=Math.max(0,fs.end-Date.now());fs.end=null}save();renderFocus();
   if(ringOn())$('#fmsg').textContent=was?'If you paused the Clock timer, resume it too.':'Pause the timer in the Clock app too.'};
 const fElapsed=fs=>fs.mode==='focus'?+((fs.len*6e4-Math.max(0,fLeft(fs)))/6e4).toFixed(1):0;
@@ -710,10 +718,13 @@ const renderFocus=()=>{
     const nb=Math.floor(lot+1e-6)+1;
     fv.innerHTML=`<h2 class="ttl">Ready for block ${nb}?</h2>
     <p class="sub">${blkN(lot)} done today (${hm(mins)})${fs.subj?', last on '+esc(fs.subj):''}. Start when you are back at your desk.</p>
+    <div class="lbl">Next block</div>
+    ${blkPick()}
     <div class="row"><button class="btn" id="fnext">Start block ${nb}</button><button class="btn ghost" id="fend">End session</button></div>`;
+    for(const b of fv.querySelectorAll('[data-p]'))b.onclick=()=>{c.preset=b.dataset.p;save();renderFocus()};
     $('#fnext').onclick=fNext;$('#fend').onclick=fEnd;sun(REST,2);drawLotus(-1);return;
   }
-  const p=c.preset==='c'?{f:c.f,b:c.b,lb:Math.min(30,c.b*3)}:FP[c.preset];
+  const p=fPre();
   fv.innerHTML=`<h2 class="ttl">Study focus</h2>
   <p class="sub">Every 25 minutes you finish is one block and grows one lotus on today’s lake. Stop early and you still keep a lily pad.</p>
   <div class="figs"><div><b>${hm(mins)}</b>studied today, goal ${hm(c.goal)}</div><div><b>${r1(lot)}</b>${r1(lot)===1?'lotus':'lotuses'} today</div></div>
@@ -722,13 +733,9 @@ const renderFocus=()=>{
   <div class="lbl">What are you studying?</div>
   <input type="text" id="fsub" maxlength="60" placeholder="e.g. Linear algebra, chapter 4" autocomplete="off" enterkeyhint="done">
   ${c.subj.length?`<div class="chips" style="margin-top:8px">${c.subj.map(s=>`<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
-  <div class="lbl">Rhythm</div>
-  <div class="chips">${[['25','25 / 5'],['50','50 / 10'],['c','Custom']].map(([k,l])=>`<button class="chip${c.preset===k?' sel':''}" data-p="${k}">${l}</button>`).join('')}</div>
-  <div class="cust"${c.preset==='c'?'':' hidden'}>
-    <div class="note">Focus <b id="cfv">${c.f}</b> min</div><input type="range" id="cf" min="10" max="120" step="5" value="${c.f}" aria-label="Focus minutes">
-    <div class="note">Break <b id="cbv">${c.b}</b> min</div><input type="range" id="cb" min="3" max="30" step="1" value="${c.b}" aria-label="Break minutes">
-  </div>
-  <p class="note" id="fdesc">${p.f} min focus = ${lotN(p.f/LOT)}, then a ${p.b} min break. A ${p.lb} min long break after every 100 min.</p>
+  <div class="lbl">Block</div>
+  ${blkPick()}
+  <p class="note">${p.f} min focus, then a ${p.b} min break. A ${p.lb} min long break after every 100 min.</p>
   <div class="row"><button class="btn" id="fgo">Start focus</button></div>
   ${fNote?`<p class="note">${esc(fNote)}</p>`:''}
   ${APPLE?`<div class="lbl">Alert</div>
@@ -751,9 +758,6 @@ const renderFocus=()=>{
   for(const b of fv.querySelectorAll('[data-s]'))b.onclick=()=>{fDraft=tx.value=b.dataset.s};
   for(const b of fv.querySelectorAll('[data-p]'))b.onclick=()=>{c.preset=b.dataset.p;save();renderFocus()};
   for(const b of fv.querySelectorAll('[data-g]'))b.onclick=()=>{c.goal=+b.dataset.g;save();renderFocus()};
-  const desc=()=>{$('#fdesc').textContent=`${c.f} min focus = ${lotN(c.f/LOT)}, then a ${c.b} min break. A ${Math.min(30,c.b*3)} min long break after every 100 min.`};
-  $('#cf').oninput=e=>{c.f=+e.target.value;$('#cfv').textContent=c.f;desc();save()};
-  $('#cb').oninput=e=>{c.b=+e.target.value;$('#cbv').textContent=c.b;desc();save()};
   $('#fgo').onclick=fStart;fNote='';
   if(APPLE){$('#ringopt').onchange=e=>{c.ring=e.target.checked;save()};$('#rtest').onclick=()=>{const was=c.ring;c.ring=true;ringPhone(10);c.ring=was}}
   sun(-30,2);drawLotus(-1);
