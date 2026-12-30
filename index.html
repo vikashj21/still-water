@@ -297,6 +297,20 @@ details summary{cursor:pointer;list-style-position:inside}
 .blk b{font:400 40px/1 Fraunces,Georgia,serif}.blk b small{font:500 15px system-ui,sans-serif;margin-left:4px}
 .blk span{font-size:13px;color:var(--mut)}
 .blk.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}.blk.sel span{color:var(--bg);opacity:.75}
+/* today's study summary: a frosted glass card */
+.gls{position:relative;margin-top:24px;padding:18px 18px 14px;border-radius:24px;background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 32px rgba(0,0,0,.16);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);overflow:hidden}
+.gls small{display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);opacity:.85}
+.gsh{display:flex;justify-content:space-between;align-items:baseline}.gsh span{font-size:12px;color:var(--mut)}
+.gbar{display:flex;gap:3px;height:6px;margin:16px 0 4px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.08)}.gbar s{display:block;text-decoration:none}
+.gsub,.gtl{list-style:none;margin:0;padding:0}
+.gsub li{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:15px}
+.gsub i,.gtl i{width:8px;height:8px;border-radius:50%;flex:none}
+.gsub span,.gtl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsub em,.gtl em{font-style:normal;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.gls hr{border:0;height:1px;background:rgba(255,255,255,.1);margin:10px 0 12px}
+.gtl li{position:relative;display:flex;align-items:center;gap:12px;padding:6px 0;font-size:14px}
+.gtl li:not(:last-child)::after{content:'';position:absolute;left:3.5px;top:calc(50% + 7px);height:calc(100% - 14px);width:1px;background:rgba(255,255,255,.16)}
+.gtl time{font-size:13px;color:var(--mut);min-width:7.6em;font-variant-numeric:tabular-nums}
 .bars.w div{grid-template-columns:3.4em minmax(0,1fr) 4.8em}
 .bars.s div{grid-template-columns:7.5em minmax(0,1fr) 4.8em}.bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bars s.z{background:var(--edge);width:4px!important}
@@ -695,6 +709,21 @@ const fEnd=()=>{const fs=db.fs,m=fElapsed(fs);if(m>=1)logFocus(fs,m,Date.now(),f
 const fGo=()=>{fLoop();$('#app').className=running()?'pf':'';wake(running());renderFocus()};
 
 const fv=$('#vFocus');
+/* today's summary: time per subject, then the day as sessions. Blocks of the same subject
+   with only a break between them (under 40 min apart) merge into one session. */
+const fLog=td=>{if(!td.length)return '';
+  const by={};for(const e of td){const j=e.subj||'Study';by[j]=(by[j]||0)+e.min}
+  const sr=Object.entries(by).sort((x,y)=>y[1]-x[1]),tot=fmin(td);
+  const ses=[];for(const e of [...td].sort((x,y)=>x.t-y.t)){const s=e.t-e.min*6e4,j=e.subj||'Study',l=ses[ses.length-1];
+    if(l&&l.j===j&&s-l.e<40*6e4){l.e=e.t;l.min+=e.min}else ses.push({j,s,e:e.t,min:e.min})}
+  /* one soft colour per subject, largest first */
+  const SC=['var(--acc)','#8fd3c8','#c7b8f5','#ffd59e','#9ec9ff','#f5a9c8'],col={};sr.forEach(([k],i)=>col[k]=SC[i%SC.length]);
+  const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  return `<div class="gls">
+  <div class="gsh"><small>Today</small><span>${pl(sr.length,'subject')} · ${pl(ses.length,'session')}</span></div>
+  <div class="gbar">${sr.map(([k,m])=>`<s style="flex:${m};background:${col[k]}"></s>`).join('')}</div>
+  <ul class="gsub">${sr.map(([k,m])=>`<li><i style="background:${col[k]}"></i><span>${esc(k)}</span><em>${hm(m)}</em></li>`).join('')}</ul>
+  <hr><ol class="gtl">${ses.map(x=>`<li><i style="background:${col[x.j]}"></i><time>${tm(x.s)} – ${tm(x.e)}</time><span>${esc(x.j)}</span><em>${hm(x.min)}</em></li>`).join('')}</ol></div>`};
 const renderFocus=()=>{
   const fs=db.fs,c=db.focus,td=todayF(),mins=fmin(td),lot=units(td);
   fv.classList.toggle('paused',!!(fs&&fs.left!=null));fv.classList.toggle('run',running());
@@ -720,7 +749,8 @@ const renderFocus=()=>{
     <p class="sub">${blkN(lot)} done today (${hm(mins)})${fs.subj?', last on '+esc(fs.subj):''}. Start when you are back at your desk.</p>
     <div class="lbl">Next block</div>
     ${blkPick()}
-    <div class="row"><button class="btn" id="fnext">Start block ${nb}</button><button class="btn ghost" id="fend">End session</button></div>`;
+    <div class="row"><button class="btn" id="fnext">Start block ${nb}</button><button class="btn ghost" id="fend">End session</button></div>
+    ${fLog(td)}`;
     for(const b of fv.querySelectorAll('[data-p]'))b.onclick=()=>{c.preset=b.dataset.p;save();renderFocus()};
     $('#fnext').onclick=fNext;$('#fend').onclick=fEnd;sun(REST,2);drawLotus(-1);return;
   }
@@ -738,6 +768,7 @@ const renderFocus=()=>{
   <p class="note">${p.f} min focus, then a ${p.b} min break. A ${p.lb} min long break after every 100 min.</p>
   <div class="row"><button class="btn" id="fgo">Start focus</button></div>
   ${fNote?`<p class="note">${esc(fNote)}</p>`:''}
+  ${fLog(td)}
   ${APPLE?`<div class="lbl">Alert</div>
   <label class="tog"><input type="checkbox" id="ringopt"${c.ring?' checked':''}> Ring my iPhone when a block ends</label>
   <details class="sum"${c.ring?'':' open'}><summary>One-time setup, about 2 minutes</summary>
