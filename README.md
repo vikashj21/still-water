@@ -31,6 +31,12 @@ iPhone doesn't let web apps block apps, so two Shortcuts do it (steps are in the
 "Still Pass" saves the current time to `still-pass.txt` and opens the app by its URL scheme.
 Links: `#gate`, `#gate-30` (seconds), `#gate-youtube`, `#gate-youtube-30`.
 
+## Gym and weight
+
+The Gym card on Today marks each day (went, rest day, didn't go) and logs your weight in kg, with a 14-day trend
+and the change against a week ago. On the Gym page, set your goal (lose, keep or gain); History then marks each
+weigh-in with ▼/▲, coral when it moves toward your goal, and shows the period's weight chart and change.
+
 ## Study focus
 
 Pomodoro blocks (tap a 25/5 or 50/10 block, switchable between blocks; long break every 100 min) with a daily study goal.

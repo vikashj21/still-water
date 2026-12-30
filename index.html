@@ -224,7 +224,7 @@ input[type=time],.sync textarea{font:16px Figtree,sans-serif;padding:11px 12px;b
 .tiles small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .tiles b{font:400 28px/1.1 Fraunces,Georgia,serif;white-space:nowrap}
 .tiles span{font-size:13px;color:var(--mut)}.tiles em{font-style:normal;font-size:12px;color:var(--mut);opacity:.8}
-.dd>div{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.4em 2.4em;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--edge);font-size:14px}
+.dd>div{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.4em 2.4em 4em;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--edge);font-size:14px}
 .dd .hd{color:var(--mut);font-size:12px;padding-top:0}.dd .hd span:nth-child(n+3){text-align:center}
 .dd>div>span:nth-child(n+3){text-align:center}
 .dd .fut{opacity:.35}.dd .td>span:first-child{font-weight:700}
@@ -250,6 +250,26 @@ details summary{cursor:pointer;list-style-position:inside}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .seg button{min-height:44px;border-radius:14px;border:1px solid var(--edge);background:transparent;font-size:15px;cursor:pointer}
 .seg button:active{transform:scale(.97)}
+/* weight row in the gym card and on the gym page */
+.wrow{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--edge)}
+.wrow label{font-size:14px;color:var(--mut)}
+.win{display:flex;align-items:baseline;gap:4px}.win i{font-style:normal;font-size:13px;color:var(--mut)}
+.win input{width:4.2em;font:400 22px/1 Fraunces,Georgia,serif;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--edge);padding:2px 0;text-align:right;-moz-appearance:textfield}
+.win input::-webkit-outer-spin-button,.win input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.win input:focus{outline:none;border-bottom-color:var(--acc)}
+.wsp{flex:1;min-width:40px;height:30px}.wsp polyline{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.wsp circle{fill:var(--acc)}
+.wrow em,.fstrip .wrow em{font:600 15px/1.2 Figtree,system-ui,sans-serif;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.wrow em small{display:block;font-size:11px;color:var(--mut)}
+.wbig .wsp{display:block;width:100%;height:90px;margin-top:10px}
+/* weight marks: coral = a change toward the goal */
+.good{color:var(--acc)}.off{color:var(--mut)}
+.wv{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}.wv b{font-size:9px;margin-right:2px;vertical-align:1px}
+.wm{position:absolute;top:3px;right:4px;font-size:9px;line-height:1;color:var(--mut)}.wm.good{color:var(--acc)}
+.wper{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:14px 16px}
+.wph{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}.wph b{font:400 28px/1 Fraunces,Georgia,serif}
+.wph>div:last-child{font-weight:600}
+.wch{display:block;width:100%;height:auto;margin:12px 0 4px;overflow:visible}
+.wch polyline{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-linejoin:round;opacity:.6}
+.wch circle{fill:var(--mut)}.wch circle.good{fill:var(--acc)}
 .seg .sel.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
 .seg .sel.rest{background:var(--mut);border-color:var(--mut);color:var(--bg);font-weight:700}
 .seg .sel.skip{background:var(--edge);color:var(--ink);font-weight:700}
@@ -1049,9 +1069,36 @@ const gStrip=()=>{
   let wk='';for(let d=gWeekStart(),i=0;i<7;i++,d.setDate(d.getDate()+1))wk+=`<span class="${gDay(d)}"></span>`;
   el.innerHTML=`<button class="gh" data-go="gym"><div class="top"><div><b>Gym</b><span>${t==='go'?'Done for today. A gold lotus is on the lake.':t==='rest'?'Rest day today':t==='skip'?'Not today. Tomorrow.':'Did you go today?'}</span></div><em>${s.wk?s.wk+' this week':''}</em></div></button>
   <div class="seg">${GYM.map(([k,l])=>`<button class="${k}${t===k?' sel':''}" data-g="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>
-  <div class="wk" title="This week, Monday to Sunday">${wk}</div>`;
+  <div class="wk" title="This week, Monday to Sunday">${wk}</div>
+  ${wRow(14)}`;
   for(const b of el.querySelectorAll('[data-g]'))b.onclick=()=>{gMark(b.dataset.g);gStrip()};
+  wBind(el,gStrip);
 };
+/* weight: one number a day in kg, stored in db.wt by day key; db.wgoal says which way is progress */
+db.wt=db.wt&&typeof db.wt==='object'?db.wt:{};
+db.wgoal=db.wgoal||'lose';
+const WG=[['lose','Lose'],['keep','Keep'],['gain','Gain']];
+/* 'good' when a change in kg goes the way of the goal, 'off' when it doesn't, '' when flat */
+const wCls=d=>{if(d==null||Math.abs(d)<.05)return '';const g=db.wgoal;return g==='lose'?(d<0?'good':'off'):g==='gain'?(d>0?'good':'off'):(Math.abs(d)<=.5?'good':'off')};
+const wSign=d=>`${d>0?'+':d<0?'−':'±'}${Math.abs(d).toFixed(1)}`;
+/* the last weigh-in before a day, looking back up to 30 days */
+const wPrev=d=>{for(let i=1;i<=30;i++){const x=new Date(d);x.setDate(x.getDate()-i);const v=db.wt[dayKey(x)];if(v!=null)return v}return null};
+const wMark=d=>{const v=db.wt[dayKey(d)];if(v==null)return null;const p=wPrev(d),df=p==null?null:+(v-p).toFixed(1);return {v,df,c:wCls(df),a:df==null||Math.abs(df)<.05?'•':df<0?'▼':'▲'}};
+const wList=n=>{const out=[];for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=db.wt[dayKey(d)];if(v!=null)out.push([n-1-i,v])}return out};
+const wLatest=()=>{for(let i=0;i<60;i++){const d=new Date();d.setDate(d.getDate()-i);const v=db.wt[dayKey(d)];if(v!=null)return [i,v]}return null};
+/* change against the last weigh-in at least 7 days before the latest one */
+const wDelta=()=>{const l=wLatest();if(!l)return null;for(let i=l[0]+7;i<l[0]+60;i++){const d=new Date();d.setDate(d.getDate()-i);const v=db.wt[dayKey(d)];if(v!=null)return +(l[1]-v).toFixed(1)}return null};
+const wSpark=(n,W,H)=>{const p=wList(n);if(p.length<2)return '';const vs=p.map(x=>x[1]),lo=Math.min(...vs),hi=Math.max(...vs),r=hi-lo||1;
+  const xy=p.map(([i,v])=>[(i/(n-1)*(W-6)+3).toFixed(1),(H-3-(v-lo)/r*(H-6)).toFixed(1)]),[lx,ly]=xy[xy.length-1];
+  return `<svg class="wsp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${xy.map(a=>a.join(',')).join(' ')}"/><circle cx="${lx}" cy="${ly}" r="2.6"/></svg>`};
+const wRow=(n,sp=true)=>{const v=db.wt[dayKey(Date.now())],dl=wDelta();
+  return `<div class="wrow"><label for="wkg">Weight</label><span class="win"><input type="number" id="wkg" inputmode="decimal" step="0.1" min="20" max="400" placeholder="${(wLatest()||[0,''])[1]}" value="${v!=null?v:''}" aria-label="Today’s weight in kg"><i>kg</i></span>
+  ${sp?wSpark(n,120,30):'<span style="flex:1"></span>'}${dl!=null?`<em class="${wCls(dl)}">${wSign(dl)} kg<small>vs a week ago</small></em>`:''}</div>`};
+const wBind=(el,redo)=>{const i=el.querySelector('#wkg');if(!i)return;
+  i.onclick=e=>e.stopPropagation();
+  i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}};
+  i.onchange=()=>{const k=dayKey(Date.now()),x=parseFloat(String(i.value).replace(',','.'));
+    if(isNaN(x))delete db.wt[k];else if(x>=20&&x<=400)db.wt[k]=Math.round(x*10)/10;else return;save();redo()}};
 const gymView=()=>{
   const v=$('#vGym'),t=gDay(new Date()),s=gStats(),n=new Date(),start=gWeekStart();start.setDate(start.getDate()-28);
   let cal=['M','T','W','T','F','S','S'].map(x=>`<b>${x}</b>`).join('');
@@ -1064,8 +1111,17 @@ const gymView=()=>{
   <div class="lbl">Last 5 weeks. Tap a day to fill in or change it.</div>
   <div class="cal">${cal}</div>
   <div class="legend"><span><i class="go" style="background:var(--acc)"></i>Went</span><span><i style="background:var(--mut)"></i>Rest day</span><span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--acc)"></i>Didn’t go</span><span><i></i>Not marked</span></div>
-  <p class="note">Days on track counts gym days and rest days in a row. A day you didn’t go resets it.</p>`;
+  <p class="note">Days on track counts gym days and rest days in a row. A day you didn’t go resets it.</p>
+  <div class="lbl">Weight, last 30 days</div>
+  ${wRow(30,false)}
+  ${(()=>{const p=wList(30);if(p.length<2)return '<p class="note">Log your weight each morning to see the trend.</p>';const vs=p.map(x=>x[1]),avg=vs.slice(-7).reduce((a,b)=>a+b,0)/Math.min(7,vs.length);
+    return `<div class="wbig">${wSpark(30,320,90)}</div><p class="note">Low ${Math.min(...vs)} · high ${Math.max(...vs)} · last 7 weigh-ins average ${avg.toFixed(1)} kg</p>`})()}
+  <div class="lbl">Your goal</div>
+  <div class="chips">${WG.map(([k,l])=>`<button class="chip${db.wgoal===k?' sel':''}" data-wg="${k}">${l}</button>`).join('')}</div>
+  <p class="note">History marks changes that go this way in coral.</p>`;
+  for(const b of v.querySelectorAll('[data-wg]'))b.onclick=()=>{db.wgoal=b.dataset.wg;save();gymView()};
   for(const b of v.querySelectorAll('.seg [data-g]'))b.onclick=()=>{gMark(b.dataset.g);gymView()};
+  wBind(v,gymView);
   const cyc=['','go','rest','skip'];
   for(const b of v.querySelectorAll('.cal [data-k]'))b.onclick=()=>{const d=new Date(+b.dataset.k);gSet(d,cyc[(cyc.indexOf(gDay(d))+1)%4]);gymView()};
 };
@@ -1078,8 +1134,8 @@ const agg=(s,e)=>{
   const ev=db.ev.filter(x=>x.t>=s.getTime()&&x.t<e.getTime()),fe=ev.filter(x=>x.k==='focus'),me=mind(ev),ur=me.filter(x=>x.k==='urge');
   const day={},sub={};for(const x of fe){const k=dayKey(x.t);day[k]=(day[k]||0)+x.min;const j=x.subj||'Untitled';sub[j]=(sub[j]||0)+x.min}
   const md=new Set(me.map(x=>dayKey(x.t))),g={go:0,rest:0,skip:0},now=new Date();
-  for(const d=new Date(s);d<e&&d<=now;d.setDate(d.getDate()+1)){const v=gDay(d);if(v)g[v]++}
-  return {s,e,ev,fe,me,ur,day,sub,md,g,mins:fmin(fe),lot:units(fe),sd:Object.keys(day).length,goal:Object.values(day).filter(m=>m>=db.focus.goal).length,
+  const wt=[];for(const d=new Date(s);d<e&&d<=now;d.setDate(d.getDate()+1)){const v=gDay(d);if(v)g[v]++;const w=db.wt[dayKey(d)];if(w!=null)wt.push([d.getTime(),w])}
+  return {s,e,ev,fe,me,ur,day,sub,md,g,wt,mins:fmin(fe),lot:units(fe),sd:Object.keys(day).length,goal:Object.values(day).filter(m=>m>=db.focus.goal).length,
     mm:Math.round(mind(ev).reduce((a,x)=>a+(x.min||0),0)),drop:ur.length?ur.reduce((a,x)=>a+(x.b-x.a),0)/ur.length:0};
 };
 const delta=(a,b,f,unit)=>{const d=a-b;if(!a&&!b)return '';return d===0?`same as ${unit}`:`${d>0?'+':'−'}${f(Math.abs(d))} vs ${unit}`};
@@ -1088,11 +1144,22 @@ const summary=(a,p,last)=>{
   out.push(a.mins?`You studied ${hm(a.mins)} on ${pl(a.sd,'day')}${top&&top[0]!=='Untitled'?`, mostly ${top[0]}`:''}, and grew ${lotN(a.lot)}${a.goal?`. You hit your daily goal ${pl(a.goal,'time')}`:''}.`:'No study logged.');
   if(a.mins||p.mins){const d=a.mins-p.mins;if(Math.abs(d)>=5)out.push(`That is ${hm(Math.abs(d))} ${d>0?'more':'less'} than ${last}.`)}
   out.push(a.g.go||a.g.rest||a.g.skip?`Gym: went ${pl(a.g.go,'time')}${a.g.rest?`, ${pl(a.g.rest,'rest day')}`:''}${a.g.skip?`, missed ${a.g.skip}`:''}.`:'No gym days marked.');
+  if(a.wt.length){const f=a.wt[0][1],l=a.wt[a.wt.length-1][1];out.push(a.wt.length>1?`Weight: ${f} → ${l} kg (${wSign(+(l-f).toFixed(1))}).`:`Weight: ${l} kg.`)}
   out.push(a.mm||a.ur.length?`Mindfulness: ${a.mm} min over ${pl(a.md.size,'day')}${a.ur.length?`, ${pl(a.ur.length,'urge')} surfed`:''}.`:'No mindfulness practice.');
   {const d=db.todo.filter(x=>x.done&&x.done>=a.s&&x.done<a.e),n=d.filter(x=>x.cat==='study').length,o=d.length-n;out.push(d.length?`Tasks: ${n} study${o?`, ${o} other`:''} done.`:'No tasks ticked off.')}
   return out.join(' ');
 };
 const SHORT={go:'Went',rest:'Rest',skip:'Missed'};
+/* weight over the shown week or month: change since the period started, and a chart with every weigh-in marked */
+const wPer=(a,s,e)=>{if(!a.wt.length)return '';
+  const f=a.wt[0][1],l=a.wt[a.wt.length-1][1],base=wPrev(new Date(a.wt[0][0]))??f,d=+(l-base).toFixed(1),c=wCls(d);
+  const vs=a.wt.map(x=>x[1]),lo=Math.min(...vs),hi=Math.max(...vs),r=hi-lo||1,W=320,H=80,span=e-s;
+  const xy=a.wt.map(([t,v])=>[(3+(t-s)/span*(W-6)).toFixed(1),(H-6-(v-lo)/r*(H-12)).toFixed(1),v]);
+  let dots='';for(let i=0;i<xy.length;i++){const df=i?xy[i][2]-xy[i-1][2]:null;dots+=`<circle class="${wCls(df)}" cx="${xy[i][0]}" cy="${xy[i][1]}" r="3.4"/>`}
+  return `<div class="lbl">Weight</div><div class="wper">
+  <div class="wph"><div><b>${l}</b> kg</div><div class="${c}">${d?`${wSign(d)} kg${c==='good'?' · on track':''}`:'no change'}</div></div>
+  ${xy.length>1?`<svg class="wch" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${xy.map(p=>p[0]+','+p[1]).join(' ')}"/>${dots}</svg>`:''}
+  <p class="note">${pl(a.wt.length,'weigh-in')} · low ${lo} · high ${hi}${base!==f?` · started from ${base} kg`:''}</p></div>`};
 const bars=(ev,f)=>{const c={};for(const e of ev)if(e[f])c[e[f]]=(c[e[f]]||0)+1;const r=Object.entries(c).sort((x,y)=>y[1]-x[1]),m=r.length?r[0][1]:1;return r.length?`<div class="bars">${r.map(([k,n])=>`<div><span>${esc(k)}</span><s style="width:${n/m*100}%"></s><em>${n}</em></div>`).join('')}</div>`:'<p class="note">Nothing yet.</p>'};
 const logView=()=>{
   const [s,e]=range(hp.span,hp.off),[ps,pe0]=range(hp.span,hp.off+1),wk=hp.span==='week',now=new Date();
@@ -1104,16 +1171,16 @@ const logView=()=>{
   /* day by day */
   let days='';
   if(wk){const mx=Math.max(db.focus.goal,...Object.values(a.day));
-    days='<div class="dd"><div class="hd"><span></span><span>Study</span><span>Gym</span><span>Mind</span></div>';
-    for(let i=0;i<7;i++){const d=new Date(s);d.setDate(s.getDate()+i);const k=dayKey(d),m=a.day[k]||0,g=gDay(d),fut=d>now;
-      days+=`<div class="${fut?'fut':''}${k===dayKey(now)?' td':''}"><span>${d.toLocaleDateString(undefined,{weekday:'short'})} ${d.getDate()}</span><span class="sb"><s style="width:${m/mx*100}%"></s><em>${m?hm(m):''}</em></span><span>${g?`<i class="gt ${g}">${SHORT[g]}</i>`:''}</span><span>${a.md.has(k)?'<i class="md"></i>':''}</span></div>`}
+    days='<div class="dd"><div class="hd"><span></span><span>Study</span><span>Gym</span><span>Mind</span><span>kg</span></div>';
+    for(let i=0;i<7;i++){const d=new Date(s);d.setDate(s.getDate()+i);const k=dayKey(d),m=a.day[k]||0,g=gDay(d),fut=d>now,w=fut?null:wMark(d);
+      days+=`<div class="${fut?'fut':''}${k===dayKey(now)?' td':''}"><span>${d.toLocaleDateString(undefined,{weekday:'short'})} ${d.getDate()}</span><span class="sb"><s style="width:${m/mx*100}%"></s><em>${m?hm(m):''}</em></span><span>${g?`<i class="gt ${g}">${SHORT[g]}</i>`:''}</span><span>${a.md.has(k)?'<i class="md"></i>':''}</span><span class="wv ${w?w.c:''}"${w&&w.df!=null?` title="${wSign(w.df)} kg"`:''}>${w?`<b>${w.a}</b>${w.v}`:''}</span></div>`}
     days+='</div>';
   }else{
     days='<div class="mcal">'+['M','T','W','T','F','S','S'].map(x=>`<b>${x}</b>`).join('');
     for(let i=0;i<(s.getDay()+6)%7;i++)days+='<span></span>';
-    for(const d=new Date(s);d<e;d.setDate(d.getDate()+1)){const k=dayKey(d),m=a.day[k]||0,g=gDay(d),o=m?Math.min(1,.2+.8*m/db.focus.goal):0;
-      days+=`<div class="mc${d>now?' fut':''}${k===dayKey(now)?' td':''}" style="--o:${o.toFixed(2)}" title="${d.toDateString()}${m?': '+hm(m)+' study':''}"><span>${d.getDate()}</span><p>${g?`<i class="gk ${g}"></i>`:''}${a.md.has(k)?'<i class="md"></i>':''}</p></div>`}
-    days+='</div><div class="legend"><span><i style="background:var(--acc)"></i>Study (darker = closer to goal)</span><span><i class="gk go"></i>Gym</span><span><i class="gk rest"></i>Rest</span><span><i class="gk skip"></i>Missed gym</span><span><i class="md"></i>Mindfulness</span></div>';
+    for(const d=new Date(s);d<e;d.setDate(d.getDate()+1)){const k=dayKey(d),m=a.day[k]||0,g=gDay(d),o=m?Math.min(1,.2+.8*m/db.focus.goal):0,w=d>now?null:wMark(d);
+      days+=`<div class="mc${d>now?' fut':''}${k===dayKey(now)?' td':''}" style="--o:${o.toFixed(2)}" title="${d.toDateString()}${m?': '+hm(m)+' study':''}${w?`, ${w.v} kg${w.df!=null?` (${wSign(w.df)})`:''}`:''}"><span>${d.getDate()}</span>${w?`<b class="wm ${w.c}">${w.a}</b>`:''}<p>${g?`<i class="gk ${g}"></i>`:''}${a.md.has(k)?'<i class="md"></i>':''}</p></div>`}
+    days+=`</div><div class="legend"><span><i style="background:var(--acc)"></i>Study (darker = closer to goal)</span><span><i class="gk go"></i>Gym</span><span><i class="gk rest"></i>Rest</span><span><i class="gk skip"></i>Missed gym</span><span><i class="md"></i>Mindfulness</span>${a.wt.length?'<span><b class="wm good" style="position:static">▼▲</b> Weight, coral = toward your goal</span>':''}</div>`;
   }
   const sr=Object.entries(a.sub).sort((x,y)=>y[1]-x[1]),sm=sr.length?sr[0][1]:1,ints=a.ev.filter(x=>x.note).slice(-5).reverse();
   const url=location.href.split('#')[0]+'#urge';
@@ -1127,6 +1194,7 @@ const logView=()=>{
     <div><small>Mindful</small><b>${a.mm}<span style="display:inline;font-size:15px"> min</span></b><span>${pl(a.ur.length,'urge')} surfed</span><em>${delta(a.mm,p.mm,x=>x+' min',unit)}</em></div>
   </div>
   <div class="lbl">Day by day</div>${days}
+  ${wPer(a,s,e)}
   ${sr.length?`<div class="lbl">Study by subject</div><div class="bars w s">${sr.map(([k,m])=>`<div><span>${esc(k)}</span><s style="width:${m/sm*100}%"></s><em>${hm(m)}</em></div>`).join('')}</div>`:''}
   ${a.ur.length?`<div class="lbl">What pulled you to the feeds</div>${bars(a.ur,'app')}<div class="lbl">What you were really after</div>${bars(a.ur,'need')}<p class="note">Urges dropped by ${a.drop.toFixed(1)} points on average after surfing them.</p>`:''}
   ${ints.length?`<div class="lbl">Intentions and next steps</div><ul class="int">${ints.map(x=>`<li>${esc(x.note)}<small>${new Date(x.t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</small></li>`).join('')}</ul>`:''}
@@ -1142,7 +1210,7 @@ const logView=()=>{
   $('#hcopy').onclick=async()=>{try{await navigator.clipboard.writeText(`${lab}: ${text}`);$('#hcopy').textContent='Copied'}catch(e){$('#hcopy').textContent='Could not copy'}};
   for(const b of $('#vLog').querySelectorAll('[data-sp]'))b.onclick=()=>{hp.span=b.dataset.sp;hp.off=0;logView()};
   $('#hprev').onclick=()=>{hp.off++;logView()};$('#hnext').onclick=()=>{if(hp.off>0){hp.off--;logView()}};
-  let armed=false;$('#wipe').onclick=()=>{if(!db.ev.length&&!Object.keys(db.gym).length)return;if(!armed){armed=true;$('#wipe').textContent='Tap again: erases study, gym and practice history';return}db.ev=[];db.gym={};save();logView()};
+  let armed=false;$('#wipe').onclick=()=>{if(!db.ev.length&&!Object.keys(db.gym).length)return;if(!armed){armed=true;$('#wipe').textContent='Tap again: erases study, gym, weight and practice history';return}db.ev=[];db.gym={};db.wt={};save();logView()};
 };
 
 /* app blocker. iPhone doesn't let a web app block other apps, so two Shortcuts do it:
