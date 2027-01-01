@@ -54,6 +54,7 @@ The Calendar tab opens on a Day view like the iPhone Calendar: a week strip, an 
 a red now line, and a coral rail where you actually studied. Tap + Add or an empty hour to add an event (Study, Meeting, Other).
 In To-do, a task's Schedule button puts it on today's timeline; ticking the task marks the block done.
 Archive finished tasks to clear them from To-do; they stay under Archived, can be put back, and still count in the Calendar.
+The + after the list names adds your own list; tap the open list's name to rename or delete it. Its tasks count as "other".
 To bring in your iPhone Calendar, make a "Still Calendar" Shortcut (steps are in the app under iPhone Calendar)
 that copies upcoming events as `start|end|title|all day` lines, then tap Paste events.
 

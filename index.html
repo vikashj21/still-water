@@ -129,11 +129,13 @@ div.fstrip{cursor:default}
 .tcat{display:flex;gap:6px;margin-top:10px}.tcat .chip{min-height:36px;padding:6px 12px;font-size:14px}
 .tl{list-style:none;margin:0;padding:0}
 /* the three lists are the page title; the open one is full ink */
-.tabsh{display:flex;gap:clamp(12px,4vw,22px);align-items:baseline}
-.tabsh button{background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;font:400 clamp(20px,6.2vw,28px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.02em;color:var(--mut);opacity:.6;white-space:nowrap}
+.tabsh{display:flex;gap:clamp(12px,4vw,22px);align-items:baseline;margin:0 -18px;padding:0 18px;overflow-x:auto;scrollbar-width:none}.tabsh::-webkit-scrollbar{display:none}
+.tabsh button{flex:none;background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;font:400 clamp(20px,6.2vw,28px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.02em;color:var(--mut);opacity:.6;white-space:nowrap}
 .tabsh button[aria-pressed=true]{color:var(--ink);opacity:1}
 .tabsh sup{font:500 13px/1 Figtree,sans-serif;letter-spacing:0;margin-left:4px;vertical-align:.75em}
 .tabsh [aria-pressed=true] sup{color:var(--acc)}
+.tabsh .tplus{min-width:44px;text-align:left;color:var(--acc);opacity:1}
+.tedit{margin:8px 0 18px}.tedit .row{margin-top:10px}.tedit .btn{min-height:44px;padding:8px 20px}.tedit .note{margin:6px 0 0}
 .tnext{display:block;width:100%;background:none;border:0;padding:0;min-height:36px;text-align:left;cursor:pointer;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tnext b{color:var(--ink);font-weight:500}
 .tnote{margin:2px 0 0;color:var(--mut);font-size:14px}
@@ -874,7 +876,12 @@ const paintStrip=()=>{
 db.todo=Array.isArray(db.todo)?db.todo:[];
 for(const x of db.todo)if(!x.cat)x.cat=x.today===false?'after':'study';
 let tOpen=null,tCat='study';
+/* Study, Other and After study are fixed; lists you add live in db.lists as {id,n} and count as "other" */
 const TCAT={study:'Study',other:'Other',after:'After study'};
+db.lists=Array.isArray(db.lists)?db.lists:[];
+for(const l of db.lists)TCAT[l.id]=l.n;
+for(const x of db.todo)if(!TCAT[x.cat])x.cat='other';
+let tEdit=null; /* 'new' or the id of the list being renamed */
 const dStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const tNow=()=>dayKey(Date.now());
 const tDoneToday=x=>x.done&&dayKey(x.done)===tNow();
@@ -884,7 +891,7 @@ const tAllDone=()=>{const l=tList('study');return l.length>0&&l.every(x=>x.done)
 const goalLeft=()=>Math.max(0,db.focus.goal-fmin(todayF()));
 const shortDay=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
 const tRow=x=>`<li class="ti${x.done?' dn':''}${tOpen===x.id?' op':''}"><button class="ck" data-ck="${x.id}" aria-label="${x.done?'Mark not done':'Mark done'}" aria-pressed="${!!x.done}"></button><button class="tx" data-op="${x.id}">${esc(x.t)}${x.due&&!x.done&&dayKey(x.due)!==tNow()?`<small class="due">Planned for ${shortDay(x.due)}</small>`:''}</button>
-  ${tOpen!==x.id?'':x.done?`<div class="ta">${x.arch?`<button class="chip" data-ck="${x.id}">Back to to-do</button><button class="chip" data-un="${x.id}">Back to done</button>`:`<button class="chip" data-ar="${x.id}">Archive</button>`}<button class="chip" data-rm="${x.id}">Delete</button></div>`:`<div class="ta">${x.cat==='study'&&!db.fs?`<button class="chip" data-fo="${x.id}">Focus on this</button>`:''}${Object.keys(TCAT).filter(c=>c!==x.cat).map(c=>`<button class="chip" data-mv="${x.id}" data-to="${c}">Move to ${TCAT[c]}</button>`).join('')}${x.cat!=='after'?`<button class="chip" data-sch="${x.id}">Schedule</button>`:''}<button class="chip" data-rm="${x.id}">Delete</button></div>`}</li>`;
+  ${tOpen!==x.id?'':x.done?`<div class="ta">${x.arch?`<button class="chip" data-ck="${x.id}">Back to to-do</button><button class="chip" data-un="${x.id}">Back to done</button>`:`<button class="chip" data-ar="${x.id}">Archive</button>`}<button class="chip" data-rm="${x.id}">Delete</button></div>`:`<div class="ta">${x.cat==='study'&&!db.fs?`<button class="chip" data-fo="${x.id}">Focus on this</button>`:''}${Object.keys(TCAT).filter(c=>c!==x.cat).map(c=>`<button class="chip" data-mv="${x.id}" data-to="${c}">Move to ${esc(TCAT[c])}</button>`).join('')}${x.cat!=='after'?`<button class="chip" data-sch="${x.id}">Schedule</button>`:''}<button class="chip" data-rm="${x.id}">Delete</button></div>`}</li>`;
 /* folded lists under the open one: done on earlier days, and archived. Newest first, grouped by the day each
    task was ticked; unticking puts a task back on its list */
 const tFold={done:false,arch:false},tDays={done:14,arch:14};
@@ -893,14 +900,17 @@ const tBox=(f,name,l)=>{if(!l.length)return '';const g=new Map();
   return `<details class="tdone" data-fold="${f}"${tFold[f]?' open':''}><summary>${name} · ${l.length}</summary>${[...g.values()].slice(0,tDays[f]).map(d=>`<div class="lbl">${shortDay(d[0].done)}</div><ul class="tl">${d.map(tRow).join('')}</ul>`).join('')}${g.size>tDays[f]?`<button class="link" data-more="${f}">Show earlier days</button>`:''}</details>`};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const TADD={study:'Add a study task',other:'Add something else',after:'Add a treat for later'};
+const tAddTo=()=>TADD[tCat]||'Add to '+TCAT[tCat];
 const todoView=()=>{
   const v=$('#vTodo'),left=goalLeft(),l=tList(tCat).filter(x=>!x.arch),past=db.todo.filter(x=>x.cat===tCat&&x.done),fin=past.filter(x=>!x.arch),nw=Date.now(),nx=evOn(nw).find(e=>!e.all&&e.e>nw&&!evDone(e));
   const open=c=>tList(c).filter(x=>!x.done).length;
-  v.innerHTML=`<div class="tabsh" role="group" aria-label="To-do lists">${Object.entries(TCAT).map(([k,n])=>`<button data-cat="${k}" aria-pressed="${tCat===k}">${n}${open(k)?`<sup>${open(k)}</sup>`:''}</button>`).join('')}</div>
-  ${tCat==='after'?`<p class="tnote">${left>0?`Yours after ${hm(left)} more study`:'Study goal reached. These are yours.'}</p>`
+  const sx=$('.tabsh')?$('.tabsh').scrollLeft:0,own=db.lists.find(l=>l.id===tEdit);
+  v.innerHTML=`<div class="tabsh" role="group" aria-label="To-do lists">${Object.entries(TCAT).map(([k,n])=>`<button data-cat="${k}" aria-pressed="${tCat===k}"${tCat===k&&!TADD[k]?` aria-label="${esc(n)}: rename or delete this list"`:''}>${esc(n)}${open(k)?`<sup>${open(k)}</sup>`:''}</button>`).join('')}<button class="tplus" id="tplus" aria-label="New list" aria-expanded="${tEdit==='new'}">+</button></div>
+  ${tEdit?`<form class="tedit" id="tedit"><input type="text" id="tname" maxlength="24" value="${own?esc(own.n):''}" placeholder="Name the new list" autocomplete="off" enterkeyhint="done" aria-label="List name"><div class="row"><button class="btn" type="submit">${own?'Save':'Create'}</button><button class="btn ghost" type="button" id="tcancel">Cancel</button>${own?'<button class="link" type="button" id="tdrop">Delete list</button>':''}</div>${own?'<p class="note">Deleting a list moves its tasks to Other.</p>':''}</form>`
+    :tCat==='after'?`<p class="tnote">${left>0?`Yours after ${hm(left)} more study`:'Study goal reached. These are yours.'}</p>`
     :nx?`<button class="tnext" data-go="cal">${nx.s<=nw?`Now, until ${tm(nx.e)}`:tm(nx.s)} &nbsp;<b>${esc(nx.t)}</b></button>`:''}
   ${l.length?`<ul class="tl">${l.filter(x=>!x.done).map(tRow).join('')}</ul>`:''}
-  <form class="tnewr" id="tadd"><input type="text" id="tnew" maxlength="140" placeholder="${TADD[tCat]}" autocomplete="off" enterkeyhint="done" aria-label="${TADD[tCat]}"><button class="btn" type="submit">Add</button></form>
+  <form class="tnewr" id="tadd"><input type="text" id="tnew" maxlength="140" placeholder="${esc(tAddTo())}" autocomplete="off" enterkeyhint="done" aria-label="${esc(tAddTo())}"><button class="btn" type="submit">Add</button></form>
   ${l.some(x=>x.done)?`<ul class="tl">${l.filter(x=>x.done).map(tRow).join('')}</ul>`:''}
   ${fin.length?`<button class="link tarch" id="tarch">Archive ${fin.length} done</button>`:''}
   ${tBox('done','Done earlier',fin.filter(x=>!tDoneToday(x)))}
@@ -910,7 +920,21 @@ const todoView=()=>{
   if($('#tarch'))$('#tarch').onclick=()=>{for(const x of fin)x.arch=Date.now();tOpen=null;save();todoView()};
   for(const b of v.querySelectorAll('[data-ar]'))b.onclick=()=>{find(b.dataset.ar).arch=Date.now();tOpen=null;save();todoView()};
   for(const b of v.querySelectorAll('[data-un]'))b.onclick=()=>{const x=find(b.dataset.un);delete x.arch;if(!tDoneToday(x))tFold.done=true;tOpen=null;save();todoView()};
-  for(const b of v.querySelectorAll('[data-cat]'))b.onclick=()=>{tCat=b.dataset.cat;tOpen=null;const t=$('#tnew').value;todoView();$('#tnew').value=t};
+  for(const b of v.querySelectorAll('[data-cat]'))b.onclick=()=>{const k=b.dataset.cat,ed=k===tCat&&!TADD[k]&&tEdit!==k;tCat=k;tOpen=null;tEdit=ed?k:null;const t=$('#tnew').value;todoView();$('#tnew').value=t;if(ed)$('#tname').focus()};
+  {const h=$('.tabsh'),p=h.getBoundingClientRect(),b=(tEdit==='new'?$('#tplus'):h.querySelector('[aria-pressed=true]')).getBoundingClientRect();h.scrollLeft=sx;
+    const l=b.left-p.left-18,r=b.right-p.left+18-p.width;if(l<h.scrollLeft)h.scrollLeft=l;else if(r>h.scrollLeft)h.scrollLeft=r}
+  $('#tplus').onclick=()=>{tEdit=tEdit==='new'?null:'new';tOpen=null;todoView();if(tEdit)$('#tname').focus()};
+  if(tEdit){
+    $('#tcancel').onclick=()=>{tEdit=null;todoView()};
+    $('#tedit').onsubmit=e=>{e.preventDefault();const n=$('#tname').value.trim();if(!n)return;
+      const same=Object.keys(TCAT).find(k=>k!==tEdit&&TCAT[k].toLowerCase()===n.toLowerCase());
+      if(same)tCat=same;
+      else if(own)own.n=TCAT[own.id]=n;
+      else{const id='l-'+newId();db.lists.push({id,n});TCAT[id]=n;tCat=id}
+      tEdit=null;save();todoView()};
+    if($('#tdrop'))$('#tdrop').onclick=()=>{for(const x of db.todo)if(x.cat===own.id)x.cat='other';
+      db.lists=db.lists.filter(l=>l!==own);delete TCAT[own.id];tCat='other';tEdit=null;save();todoView()}}
+
   const inp=$('#tnew');
   $('#tadd').onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;
     db.todo.push({id:newId(),t,cat:tCat,c:Date.now()});if(db.todo.length>5000)db.todo=db.todo.slice(-5000);
@@ -1044,13 +1068,13 @@ const calView=()=>{
       ${f.st.length?`<ul class="done">${f.st.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`:''}
       ${minor.length?`<p class="minor">${minor.join(' · ')}</p>`:''}`:''}
       ${evs.length?`<div class="lbl" style="margin-top:14px">Schedule</div><ul class="plan">${evs.map(e=>`<li class="${e.k==='study'?'study':'other'}"><button class="lnk" data-dayv="${cSel}">${e.all?'All day':tm(e.s)}</button><span>${esc(e.t)}</span></li>`).join('')}</ul>`:''}
-      ${plans.length?`<div class="lbl" style="margin-top:14px">Planned</div><ul class="plan">${plans.map(x=>`<li class="${x.cat}"><span>${esc(x.t)}</span><button class="chip" data-unplan="${x.id}" aria-label="Remove">&times;</button></li>`).join('')}</ul>`:''}
+      ${plans.length?`<div class="lbl" style="margin-top:14px">Planned</div><ul class="plan">${plans.map(x=>`<li class="${x.cat==='study'?'study':'other'}"><span>${esc(x.t)}</span><button class="chip" data-unplan="${x.id}" aria-label="Remove">&times;</button></li>`).join('')}</ul>`:''}
       ${cSel>=today?`<form class="tadd" id="cadd"><input type="text" id="cplan" maxlength="140" placeholder="Plan something: exam, deadline, task" autocomplete="off" enterkeyhint="done" aria-label="Plan for this day"><button class="btn" type="submit">Add</button></form>
       <div class="tcat">${['study','other'].map(k=>`<button class="chip${cCat===k?' sel':''}" data-ccat="${k}">${TCAT[k]}</button>`).join('')}</div>
       <p class="note">It shows up in your To-do on that day. For a set time, open the day.</p>`:''}
       <button class="link" data-dayv="${cSel}">Open this day</button>
     </div>
-    ${soon.length?`<div class="lbl">Coming up</div><ul class="plan soon">${soon.map(x=>`<li class="${x.cat}"><button class="lnk" data-day="${x.due}">${shortDay(x.due)}</button><span>${esc(x.t)}</span></li>`).join('')}</ul>`:''}`;
+    ${soon.length?`<div class="lbl">Coming up</div><ul class="plan soon">${soon.map(x=>`<li class="${x.cat==='study'?'study':'other'}"><button class="lnk" data-day="${x.due}">${shortDay(x.due)}</button><span>${esc(x.t)}</span></li>`).join('')}</ul>`:''}`;
   }
   v.innerHTML=`<h2 class="ttl">Calendar</h2>
   <div class="chips" style="margin-top:14px">${[['day','Day'],['month','Month'],['record','Record']].map(([k,l])=>`<button class="chip${cMode===k?' sel':''}" data-cm="${k}">${l}</button>`).join('')}</div>
