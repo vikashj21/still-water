@@ -154,7 +154,7 @@ div.fstrip{cursor:default}
 .tnewr:focus-within{box-shadow:0 1px 0 var(--acc)}
 .tnewr input::placeholder{color:var(--mut);opacity:1}
 .tnewr .btn{min-height:40px;padding:6px 16px;font-size:15px}.tnewr input:placeholder-shown+.btn{display:none}
-.tdone summary{color:var(--mut);font-size:14px;padding:12px 0}.tdone .lbl{margin:10px 0 0}.tdone .tx{cursor:default}#vTodo .tdone .tl{margin:0}
+.tdone summary{color:var(--mut);font-size:14px;padding:12px 0}.tdone .lbl{margin:10px 0 0}.tarch{display:block;padding:12px 0}#vTodo .tdone .tl{margin:0}
 .hm{display:grid;grid-template-rows:auto repeat(7,auto);grid-auto-flow:column;gap:3px;margin-top:12px}
 .hm .mo{font-size:10px;color:var(--mut);white-space:nowrap;overflow:visible;height:13px;line-height:13px}
 .hm .wd{font-size:9px;color:var(--mut);line-height:1;align-self:center}
@@ -869,6 +869,7 @@ const paintStrip=()=>{
 /* to-do: three lists, one shown at a time: study, other, and "after study" jottings that are yours once the
    daily study goal is met. The open list is also where new tasks go. Unfinished tasks roll over. Items planned
    for a date in the Calendar appear here on that day. Finishing all of today's study tasks adds a blue lotus.
+   Archiving (x.arch) only hides a finished task here; it still counts in the Calendar and History.
    Stored in db.todo */
 db.todo=Array.isArray(db.todo)?db.todo:[];
 for(const x of db.todo)if(!x.cat)x.cat=x.today===false?'after':'study';
@@ -882,17 +883,18 @@ const tList=c=>db.todo.filter(x=>x.cat===c&&tDue(x)&&(!x.done||tDoneToday(x))).s
 const tAllDone=()=>{const l=tList('study');return l.length>0&&l.every(x=>x.done)};
 const goalLeft=()=>Math.max(0,db.focus.goal-fmin(todayF()));
 const shortDay=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
-const tRow=x=>`<li class="ti${x.done?' dn':tOpen===x.id?' op':''}"><button class="ck" data-ck="${x.id}" aria-label="${x.done?'Mark not done':'Mark done'}" aria-pressed="${!!x.done}"></button><button class="tx" data-op="${x.id}">${esc(x.t)}${x.due&&!x.done&&dayKey(x.due)!==tNow()?`<small class="due">Planned for ${shortDay(x.due)}</small>`:''}</button>
-  ${tOpen===x.id&&!x.done?`<div class="ta">${x.cat==='study'&&!db.fs?`<button class="chip" data-fo="${x.id}">Focus on this</button>`:''}${Object.keys(TCAT).filter(c=>c!==x.cat).map(c=>`<button class="chip" data-mv="${x.id}" data-to="${c}">Move to ${TCAT[c]}</button>`).join('')}${x.cat!=='after'?`<button class="chip" data-sch="${x.id}">Schedule</button>`:''}<button class="chip" data-rm="${x.id}">Delete</button></div>`:''}</li>`;
-/* done on earlier days, newest first, grouped by the day each was ticked; unticking puts a task back on its list */
-let tPast=false,tDays=14;
-const tDoneBox=()=>{const g=new Map(),l=db.todo.filter(x=>x.cat===tCat&&x.done&&!tDoneToday(x)).sort((a,b)=>b.done-a.done);if(!l.length)return '';
-  for(const x of l){const k=dayKey(x.done);g.has(k)?g.get(k).push(x):g.set(k,[x])}
-  return `<details class="tdone" id="tdone"${tPast?' open':''}><summary>Done earlier · ${l.length}</summary>${[...g.values()].slice(0,tDays).map(d=>`<div class="lbl">${shortDay(d[0].done)}</div><ul class="tl">${d.map(x=>`<li class="ti dn"><button class="ck" data-ck="${x.id}" aria-label="Mark not done: ${esc(x.t)}" aria-pressed="true"></button><span class="tx">${esc(x.t)}</span></li>`).join('')}</ul>`).join('')}${g.size>tDays?'<button class="link" id="tmore">Show earlier days</button>':''}</details>`};
+const tRow=x=>`<li class="ti${x.done?' dn':''}${tOpen===x.id?' op':''}"><button class="ck" data-ck="${x.id}" aria-label="${x.done?'Mark not done':'Mark done'}" aria-pressed="${!!x.done}"></button><button class="tx" data-op="${x.id}">${esc(x.t)}${x.due&&!x.done&&dayKey(x.due)!==tNow()?`<small class="due">Planned for ${shortDay(x.due)}</small>`:''}</button>
+  ${tOpen!==x.id?'':x.done?`<div class="ta">${x.arch?`<button class="chip" data-ck="${x.id}">Back to to-do</button><button class="chip" data-un="${x.id}">Back to done</button>`:`<button class="chip" data-ar="${x.id}">Archive</button>`}<button class="chip" data-rm="${x.id}">Delete</button></div>`:`<div class="ta">${x.cat==='study'&&!db.fs?`<button class="chip" data-fo="${x.id}">Focus on this</button>`:''}${Object.keys(TCAT).filter(c=>c!==x.cat).map(c=>`<button class="chip" data-mv="${x.id}" data-to="${c}">Move to ${TCAT[c]}</button>`).join('')}${x.cat!=='after'?`<button class="chip" data-sch="${x.id}">Schedule</button>`:''}<button class="chip" data-rm="${x.id}">Delete</button></div>`}</li>`;
+/* folded lists under the open one: done on earlier days, and archived. Newest first, grouped by the day each
+   task was ticked; unticking puts a task back on its list */
+const tFold={done:false,arch:false},tDays={done:14,arch:14};
+const tBox=(f,name,l)=>{if(!l.length)return '';const g=new Map();
+  for(const x of l.sort((a,b)=>b.done-a.done)){const k=dayKey(x.done);g.has(k)?g.get(k).push(x):g.set(k,[x])}
+  return `<details class="tdone" data-fold="${f}"${tFold[f]?' open':''}><summary>${name} · ${l.length}</summary>${[...g.values()].slice(0,tDays[f]).map(d=>`<div class="lbl">${shortDay(d[0].done)}</div><ul class="tl">${d.map(tRow).join('')}</ul>`).join('')}${g.size>tDays[f]?`<button class="link" data-more="${f}">Show earlier days</button>`:''}</details>`};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const TADD={study:'Add a study task',other:'Add something else',after:'Add a treat for later'};
 const todoView=()=>{
-  const v=$('#vTodo'),left=goalLeft(),l=tList(tCat),nw=Date.now(),nx=evOn(nw).find(e=>!e.all&&e.e>nw&&!evDone(e));
+  const v=$('#vTodo'),left=goalLeft(),l=tList(tCat).filter(x=>!x.arch),past=db.todo.filter(x=>x.cat===tCat&&x.done),fin=past.filter(x=>!x.arch),nw=Date.now(),nx=evOn(nw).find(e=>!e.all&&e.e>nw&&!evDone(e));
   const open=c=>tList(c).filter(x=>!x.done).length;
   v.innerHTML=`<div class="tabsh" role="group" aria-label="To-do lists">${Object.entries(TCAT).map(([k,n])=>`<button data-cat="${k}" aria-pressed="${tCat===k}">${n}${open(k)?`<sup>${open(k)}</sup>`:''}</button>`).join('')}</div>
   ${tCat==='after'?`<p class="tnote">${left>0?`Yours after ${hm(left)} more study`:'Study goal reached. These are yours.'}</p>`
@@ -900,16 +902,21 @@ const todoView=()=>{
   ${l.length?`<ul class="tl">${l.filter(x=>!x.done).map(tRow).join('')}</ul>`:''}
   <form class="tnewr" id="tadd"><input type="text" id="tnew" maxlength="140" placeholder="${TADD[tCat]}" autocomplete="off" enterkeyhint="done" aria-label="${TADD[tCat]}"><button class="btn" type="submit">Add</button></form>
   ${l.some(x=>x.done)?`<ul class="tl">${l.filter(x=>x.done).map(tRow).join('')}</ul>`:''}
-  ${tDoneBox()}`;
-  if($('#tdone'))$('#tdone').ontoggle=e=>{tPast=e.target.open};
-  if($('#tmore'))$('#tmore').onclick=()=>{tDays+=14;todoView()};
+  ${fin.length?`<button class="link tarch" id="tarch">Archive ${fin.length} done</button>`:''}
+  ${tBox('done','Done earlier',fin.filter(x=>!tDoneToday(x)))}
+  ${tBox('arch','Archived',past.filter(x=>x.arch))}`;
+  for(const d of v.querySelectorAll('[data-fold]'))d.ontoggle=()=>{tFold[d.dataset.fold]=d.open};
+  for(const b of v.querySelectorAll('[data-more]'))b.onclick=()=>{tDays[b.dataset.more]+=14;todoView()};
+  if($('#tarch'))$('#tarch').onclick=()=>{for(const x of fin)x.arch=Date.now();tOpen=null;save();todoView()};
+  for(const b of v.querySelectorAll('[data-ar]'))b.onclick=()=>{find(b.dataset.ar).arch=Date.now();tOpen=null;save();todoView()};
+  for(const b of v.querySelectorAll('[data-un]'))b.onclick=()=>{const x=find(b.dataset.un);delete x.arch;if(!tDoneToday(x))tFold.done=true;tOpen=null;save();todoView()};
   for(const b of v.querySelectorAll('[data-cat]'))b.onclick=()=>{tCat=b.dataset.cat;tOpen=null;const t=$('#tnew').value;todoView();$('#tnew').value=t};
   const inp=$('#tnew');
   $('#tadd').onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;
-    db.todo.push({id:newId(),t,cat:tCat,c:Date.now()});if(db.todo.length>1500)db.todo=db.todo.slice(-1500);
+    db.todo.push({id:newId(),t,cat:tCat,c:Date.now()});if(db.todo.length>5000)db.todo=db.todo.slice(-5000);
     save();todoView();$('#tnew').focus()};
   const find=id=>db.todo.find(x=>x.id===id);
-  for(const b of v.querySelectorAll('[data-ck]'))b.onclick=()=>{const x=find(b.dataset.ck);x.done=x.done?null:Date.now();if(x.done)tone(x.cat==='study'?660:520,.6,.05);tOpen=null;save();todoView();drawLotus(-1);if(x.done&&x.cat==='study'&&tAllDone())chime()};
+  for(const b of v.querySelectorAll('[data-ck]'))b.onclick=()=>{const x=find(b.dataset.ck);x.done=x.done?null:Date.now();delete x.arch;if(x.done)tone(x.cat==='study'?660:520,.6,.05);tOpen=null;save();todoView();drawLotus(-1);if(x.done&&x.cat==='study'&&tAllDone())chime()};
   for(const b of v.querySelectorAll('[data-op]'))b.onclick=()=>{tOpen=tOpen===b.dataset.op?null:b.dataset.op;todoView()};
   for(const b of v.querySelectorAll('[data-mv]'))b.onclick=()=>{find(b.dataset.mv).cat=b.dataset.to;tOpen=null;save();todoView();drawLotus(-1)};
   for(const b of v.querySelectorAll('[data-rm]'))b.onclick=()=>{db.todo=db.todo.filter(x=>x.id!==b.dataset.rm);tOpen=null;save();todoView();drawLotus(-1)};
@@ -1069,7 +1076,7 @@ const calView=()=>{
     db.events=db.events.filter(y=>y.id!==x.id).concat(x);if(db.events.length>3000)db.events=db.events.slice(-3000);
     cForm=null;save();calView()};
   if($('#edel'))$('#edel').onclick=()=>{db.events=db.events.filter(y=>y.id!==cForm.id);cForm=null;save();calView()};
-  if($('#edn'))$('#edn').onclick=()=>{const k=evTask(cForm);k.done=k.done?null:Date.now();if(k.done)tone(660,.6,.05);save();drawLotus(-1);calView()};
+  if($('#edn'))$('#edn').onclick=()=>{const k=evTask(cForm);k.done=k.done?null:Date.now();delete k.arch;if(k.done)tone(660,.6,.05);save();drawLotus(-1);calView()};
   /* iPhone Calendar paste */
   const sync=v.querySelector('.sync');if(sync)sync.ontoggle=()=>{cImp=sync.open};
   const done=n=>{$('#cmsg').textContent=n?`${n} event${n===1?'':'s'} from your iPhone Calendar.`:'Nothing to import. Run the shortcut first, then paste.';if(n)setTimeout(calView,900)};
