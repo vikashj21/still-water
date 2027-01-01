@@ -126,19 +126,35 @@ div.fstrip{cursor:default}
 .urge2 b::after{content:" \2192";color:var(--acc)}
 /* to-do */
 .tadd{display:flex;gap:8px;margin-top:16px}.tadd input{flex:1}.tadd .btn{min-height:48px;padding:0 18px}
-.tl{list-style:none;margin:0;padding:0}
-.ti{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;border-bottom:1px solid var(--edge)}
-.ck{width:44px;height:48px;background:none;border:0;cursor:pointer;display:grid;place-items:center;padding:0}
-.ck::before{content:"";width:20px;height:20px;border-radius:7px;border:2px solid var(--mut);box-sizing:border-box}
-.dn .ck::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--bg)}
-.tx{background:none;border:0;text-align:left;padding:12px 4px 12px 0;cursor:pointer;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
-.dn .tx{color:var(--mut);text-decoration:line-through}
-.ta{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}.ta .chip{min-height:38px;padding:6px 14px;font-size:14px}
 .tcat{display:flex;gap:6px;margin-top:10px}.tcat .chip{min-height:36px;padding:6px 12px;font-size:14px}
-.tl-other .tx{font-size:15px}
-.tdone{margin-top:8px}.tdone summary{color:var(--mut);font-size:14px;padding:10px 0}.tdone .lbl{margin:12px 0 2px}.tdone .tx{cursor:default;font-size:15px}
-.lbl.tl-study{color:var(--ink);font-weight:700}
-.after{margin-top:6px}.after.lock .tx{color:var(--mut)}.after.lock .ck::before{opacity:.5}
+.tl{list-style:none;margin:0;padding:0}
+/* the three lists are the page title; the open one is full ink */
+.tabsh{display:flex;gap:clamp(12px,4vw,22px);align-items:baseline}
+.tabsh button{background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;font:400 clamp(20px,6.2vw,28px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.02em;color:var(--mut);opacity:.6;white-space:nowrap}
+.tabsh button[aria-pressed=true]{color:var(--ink);opacity:1}
+.tabsh sup{font:500 13px/1 Figtree,sans-serif;letter-spacing:0;margin-left:4px;vertical-align:.75em}
+.tabsh [aria-pressed=true] sup{color:var(--acc)}
+.tnext{display:block;width:100%;background:none;border:0;padding:0;min-height:36px;text-align:left;cursor:pointer;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnext b{color:var(--ink);font-weight:500}
+.tnote{margin:2px 0 0;color:var(--mut);font-size:14px}
+#vTodo .tl{margin-top:10px}
+.ti{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start}
+.ck{width:42px;height:50px;margin-left:-10px;background:none;border:0;cursor:pointer;display:grid;place-items:center;padding:0}
+.ck::before{content:"";grid-area:1/1;width:24px;height:24px;border-radius:12px;border:1.5px solid var(--mut);box-sizing:border-box}
+.ck:active::before{background:var(--edge)}
+.dn .ck::before{background:var(--acc);border-color:var(--acc)}
+.dn .ck::after{content:"";grid-area:1/1;width:5px;height:10px;border:solid var(--acc-ink);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.tx{background:none;border:0;text-align:left;padding:13px 0;cursor:pointer;font-size:17px;line-height:24px;overflow-wrap:anywhere}
+.dn .tx{color:var(--mut)}
+.ti.op .tx{font-weight:700}
+.ta{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;padding:0 0 14px}.ta .chip{min-height:40px;padding:6px 14px;font-size:14px}
+.tnewr{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;min-height:50px;margin-bottom:12px}
+.tnewr::before{content:"+";font-size:26px;line-height:1;font-weight:400;color:var(--acc);width:24px;text-align:center}
+.tnewr input[type=text]{background:none;border:0;border-radius:0;padding:13px 0;font-size:17px;outline:0}
+.tnewr:focus-within{box-shadow:0 1px 0 var(--acc)}
+.tnewr input::placeholder{color:var(--mut);opacity:1}
+.tnewr .btn{min-height:40px;padding:6px 16px;font-size:15px}.tnewr input:placeholder-shown+.btn{display:none}
+.tdone summary{color:var(--mut);font-size:14px;padding:12px 0}.tdone .lbl{margin:10px 0 0}.tdone .tx{cursor:default}#vTodo .tdone .tl{margin:0}
 .hm{display:grid;grid-template-rows:auto repeat(7,auto);grid-auto-flow:column;gap:3px;margin-top:12px}
 .hm .mo{font-size:10px;color:var(--mut);white-space:nowrap;overflow:visible;height:13px;line-height:13px}
 .hm .wd{font-size:9px;color:var(--mut);line-height:1;align-self:center}
@@ -212,9 +228,6 @@ input[type=time],.sync textarea{font:16px Figtree,sans-serif;padding:11px 12px;b
 .sync a.btn{text-decoration:none;display:inline-flex;align-items:center}.sync textarea{margin-top:10px}
 .sync .how ol{padding-left:20px;margin:6px 0 0}.sync .how li{margin:4px 0}.sync code{font-size:12px;word-break:break-all}
 /* to-do: today's schedule */
-.agenda{list-style:none;padding:0;margin:6px 0 0}.agenda li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--edge)}
-.agenda li time{font-size:13px;color:var(--mut);min-width:6.4em;font-variant-numeric:tabular-nums}.agenda li.past{opacity:.55}.agenda li.dn span{text-decoration:line-through;opacity:.6}
-.agenda li::before{content:"";width:3px;align-self:stretch;border-radius:2px;background:var(--mut)}.agenda li.k-study::before{background:var(--acc)}.agenda li.k-meet::before{background:#7fb0ea}.agenda li{background:none}
 /* history */
 .per{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .nav{display:flex;align-items:center;gap:8px}.nav b{font-weight:500;min-width:7.5em;text-align:center}
@@ -853,9 +866,10 @@ const paintStrip=()=>{
   drawLotus(running()&&fs.mode==="focus"?Math.max(0,p/100)*fs.len/LOT:-1);
 };
 
-/* to-do: study tasks come first, then other tasks, then an "after study" jot list that opens up once the
-   daily study goal is met. Unfinished study/other tasks roll over. Items planned for a date in the Calendar
-   appear here on that day. Finishing all of today's study tasks adds a blue lotus. Stored in db.todo */
+/* to-do: three lists, one shown at a time: study, other, and "after study" jottings that are yours once the
+   daily study goal is met. The open list is also where new tasks go. Unfinished tasks roll over. Items planned
+   for a date in the Calendar appear here on that day. Finishing all of today's study tasks adds a blue lotus.
+   Stored in db.todo */
 db.todo=Array.isArray(db.todo)?db.todo:[];
 for(const x of db.todo)if(!x.cat)x.cat=x.today===false?'after':'study';
 let tOpen=null,tCat='study';
@@ -868,33 +882,28 @@ const tList=c=>db.todo.filter(x=>x.cat===c&&tDue(x)&&(!x.done||tDoneToday(x))).s
 const tAllDone=()=>{const l=tList('study');return l.length>0&&l.every(x=>x.done)};
 const goalLeft=()=>Math.max(0,db.focus.goal-fmin(todayF()));
 const shortDay=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
-const tRow=x=>`<li class="ti${x.done?' dn':''}"><button class="ck" data-ck="${x.id}" aria-label="${x.done?'Mark not done':'Mark done'}" aria-pressed="${!!x.done}"></button><button class="tx" data-op="${x.id}">${esc(x.t)}${x.due?`<small class="due">${dayKey(x.due)===tNow()?'Planned for today':'Planned for '+shortDay(x.due)}</small>`:''}</button>
+const tRow=x=>`<li class="ti${x.done?' dn':tOpen===x.id?' op':''}"><button class="ck" data-ck="${x.id}" aria-label="${x.done?'Mark not done':'Mark done'}" aria-pressed="${!!x.done}"></button><button class="tx" data-op="${x.id}">${esc(x.t)}${x.due&&!x.done&&dayKey(x.due)!==tNow()?`<small class="due">Planned for ${shortDay(x.due)}</small>`:''}</button>
   ${tOpen===x.id&&!x.done?`<div class="ta">${x.cat==='study'&&!db.fs?`<button class="chip" data-fo="${x.id}">Focus on this</button>`:''}${Object.keys(TCAT).filter(c=>c!==x.cat).map(c=>`<button class="chip" data-mv="${x.id}" data-to="${c}">Move to ${TCAT[c]}</button>`).join('')}${x.cat!=='after'?`<button class="chip" data-sch="${x.id}">Schedule</button>`:''}<button class="chip" data-rm="${x.id}">Delete</button></div>`:''}</li>`;
-const tSection=(c,title,empty)=>{const l=tList(c);return `<div class="lbl tl-${c}">${title}</div>${l.length?`<ul class="tl tl-${c}">${l.map(tRow).join('')}</ul>`:`<p class="note">${empty}</p>`}`};
 /* done on earlier days, newest first, grouped by the day each was ticked; unticking puts a task back on its list */
 let tPast=false,tDays=14;
-const tDoneBox=()=>{const g=new Map(),l=db.todo.filter(x=>x.done&&!tDoneToday(x)).sort((a,b)=>b.done-a.done);if(!l.length)return '';
+const tDoneBox=()=>{const g=new Map(),l=db.todo.filter(x=>x.cat===tCat&&x.done&&!tDoneToday(x)).sort((a,b)=>b.done-a.done);if(!l.length)return '';
   for(const x of l){const k=dayKey(x.done);g.has(k)?g.get(k).push(x):g.set(k,[x])}
   return `<details class="tdone" id="tdone"${tPast?' open':''}><summary>Done earlier · ${l.length}</summary>${[...g.values()].slice(0,tDays).map(d=>`<div class="lbl">${shortDay(d[0].done)}</div><ul class="tl">${d.map(x=>`<li class="ti dn"><button class="ck" data-ck="${x.id}" aria-label="Mark not done: ${esc(x.t)}" aria-pressed="true"></button><span class="tx">${esc(x.t)}</span></li>`).join('')}</ul>`).join('')}${g.size>tDays?'<button class="link" id="tmore">Show earlier days</button>':''}</details>`};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const TADD={study:'Add a study task',other:'Add something else',after:'Add a treat for later'};
 const todoView=()=>{
-  const v=$('#vTodo'),left=goalLeft(),after=tList('after');
-  const nw=Date.now(),ag=evOn(nw).filter(e=>!e.all&&e.e>nw).slice(0,4);
-  v.innerHTML=`<h2 class="ttl">To-do</h2>
-  ${ag.length?`<div class="lbl">Still ahead today</div><ul class="agenda">${ag.map(e=>`<li class="k-${e.k}${e.e<nw?' past':''}${evDone(e)?' dn':''}"><time>${tm(e.s)} – ${tm(e.e)}</time><span>${esc(e.t)}</span></li>`).join('')}</ul><button class="link" data-go="cal" style="padding-top:8px">Open the day</button>`:''}
-  <form class="tadd" id="tadd"><input type="text" id="tnew" maxlength="140" placeholder="${tCat==='study'?'What will you study?':tCat==='other'?'Something else for today':'Something for after studying'}" autocomplete="off" enterkeyhint="done" aria-label="New task"><button class="btn" type="submit">Add</button></form>
-  <div class="tcat">${Object.entries(TCAT).map(([k,l])=>`<button class="chip${tCat===k?' sel':''}" data-cat="${k}">${l}</button>`).join('')}</div>
-  ${tSection('study','Study · first priority','Nothing yet. What will you study today?')}
-  ${tSection('other','Other today','Nothing else today.')}
-  <div class="after${left>0?' lock':''}">
-    <div class="lbl">After study <span class="note">· ${after.length?(left>0?`${hm(left)} of study to go, then these are yours`:'study goal reached. These are yours.'):'jot down what you’ll do once you’re done'}</span></div>
-    ${after.length?`<ul class="tl">${after.map(tRow).join('')}</ul>`:''}
-  </div>
-  <button class="link" data-go="cal">Plan ahead in the Calendar</button>
+  const v=$('#vTodo'),left=goalLeft(),l=tList(tCat),nw=Date.now(),nx=evOn(nw).find(e=>!e.all&&e.e>nw&&!evDone(e));
+  const open=c=>tList(c).filter(x=>!x.done).length;
+  v.innerHTML=`<div class="tabsh" role="group" aria-label="To-do lists">${Object.entries(TCAT).map(([k,n])=>`<button data-cat="${k}" aria-pressed="${tCat===k}">${n}${open(k)?`<sup>${open(k)}</sup>`:''}</button>`).join('')}</div>
+  ${tCat==='after'?`<p class="tnote">${left>0?`Yours after ${hm(left)} more study`:'Study goal reached. These are yours.'}</p>`
+    :nx?`<button class="tnext" data-go="cal">${nx.s<=nw?`Now, until ${tm(nx.e)}`:tm(nx.s)} &nbsp;<b>${esc(nx.t)}</b></button>`:''}
+  ${l.length?`<ul class="tl">${l.filter(x=>!x.done).map(tRow).join('')}</ul>`:''}
+  <form class="tnewr" id="tadd"><input type="text" id="tnew" maxlength="140" placeholder="${TADD[tCat]}" autocomplete="off" enterkeyhint="done" aria-label="${TADD[tCat]}"><button class="btn" type="submit">Add</button></form>
+  ${l.some(x=>x.done)?`<ul class="tl">${l.filter(x=>x.done).map(tRow).join('')}</ul>`:''}
   ${tDoneBox()}`;
   if($('#tdone'))$('#tdone').ontoggle=e=>{tPast=e.target.open};
   if($('#tmore'))$('#tmore').onclick=()=>{tDays+=14;todoView()};
-  for(const b of v.querySelectorAll('[data-cat]'))b.onclick=()=>{tCat=b.dataset.cat;const t=$('#tnew').value;todoView();$('#tnew').value=t;$('#tnew').focus()};
+  for(const b of v.querySelectorAll('[data-cat]'))b.onclick=()=>{tCat=b.dataset.cat;tOpen=null;const t=$('#tnew').value;todoView();$('#tnew').value=t};
   const inp=$('#tnew');
   $('#tadd').onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;
     db.todo.push({id:newId(),t,cat:tCat,c:Date.now()});if(db.todo.length>1500)db.todo=db.todo.slice(-1500);
