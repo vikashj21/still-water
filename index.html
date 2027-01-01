@@ -136,6 +136,7 @@ div.fstrip{cursor:default}
 .ta{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}.ta .chip{min-height:38px;padding:6px 14px;font-size:14px}
 .tcat{display:flex;gap:6px;margin-top:10px}.tcat .chip{min-height:36px;padding:6px 12px;font-size:14px}
 .tl-other .tx{font-size:15px}
+.tdone{margin-top:8px}.tdone summary{color:var(--mut);font-size:14px;padding:10px 0}.tdone .lbl{margin:12px 0 2px}.tdone .tx{cursor:default;font-size:15px}
 .lbl.tl-study{color:var(--ink);font-weight:700}
 .after{margin-top:6px}.after.lock .tx{color:var(--mut)}.after.lock .ck::before{opacity:.5}
 .hm{display:grid;grid-template-rows:auto repeat(7,auto);grid-auto-flow:column;gap:3px;margin-top:12px}
@@ -870,6 +871,11 @@ const shortDay=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',day:
 const tRow=x=>`<li class="ti${x.done?' dn':''}"><button class="ck" data-ck="${x.id}" aria-label="${x.done?'Mark not done':'Mark done'}" aria-pressed="${!!x.done}"></button><button class="tx" data-op="${x.id}">${esc(x.t)}${x.due?`<small class="due">${dayKey(x.due)===tNow()?'Planned for today':'Planned for '+shortDay(x.due)}</small>`:''}</button>
   ${tOpen===x.id&&!x.done?`<div class="ta">${x.cat==='study'&&!db.fs?`<button class="chip" data-fo="${x.id}">Focus on this</button>`:''}${Object.keys(TCAT).filter(c=>c!==x.cat).map(c=>`<button class="chip" data-mv="${x.id}" data-to="${c}">Move to ${TCAT[c]}</button>`).join('')}${x.cat!=='after'?`<button class="chip" data-sch="${x.id}">Schedule</button>`:''}<button class="chip" data-rm="${x.id}">Delete</button></div>`:''}</li>`;
 const tSection=(c,title,empty)=>{const l=tList(c);return `<div class="lbl tl-${c}">${title}</div>${l.length?`<ul class="tl tl-${c}">${l.map(tRow).join('')}</ul>`:`<p class="note">${empty}</p>`}`};
+/* done on earlier days, newest first, grouped by the day each was ticked; unticking puts a task back on its list */
+let tPast=false,tDays=14;
+const tDoneBox=()=>{const g=new Map(),l=db.todo.filter(x=>x.done&&!tDoneToday(x)).sort((a,b)=>b.done-a.done);if(!l.length)return '';
+  for(const x of l){const k=dayKey(x.done);g.has(k)?g.get(k).push(x):g.set(k,[x])}
+  return `<details class="tdone" id="tdone"${tPast?' open':''}><summary>Done earlier · ${l.length}</summary>${[...g.values()].slice(0,tDays).map(d=>`<div class="lbl">${shortDay(d[0].done)}</div><ul class="tl">${d.map(x=>`<li class="ti dn"><button class="ck" data-ck="${x.id}" aria-label="Mark not done: ${esc(x.t)}" aria-pressed="true"></button><span class="tx">${esc(x.t)}</span></li>`).join('')}</ul>`).join('')}${g.size>tDays?'<button class="link" id="tmore">Show earlier days</button>':''}</details>`};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const todoView=()=>{
   const v=$('#vTodo'),left=goalLeft(),after=tList('after');
@@ -884,7 +890,10 @@ const todoView=()=>{
     <div class="lbl">After study <span class="note">· ${after.length?(left>0?`${hm(left)} of study to go, then these are yours`:'study goal reached. These are yours.'):'jot down what you’ll do once you’re done'}</span></div>
     ${after.length?`<ul class="tl">${after.map(tRow).join('')}</ul>`:''}
   </div>
-  <button class="link" data-go="cal">Plan ahead in the Calendar</button>`;
+  <button class="link" data-go="cal">Plan ahead in the Calendar</button>
+  ${tDoneBox()}`;
+  if($('#tdone'))$('#tdone').ontoggle=e=>{tPast=e.target.open};
+  if($('#tmore'))$('#tmore').onclick=()=>{tDays+=14;todoView()};
   for(const b of v.querySelectorAll('[data-cat]'))b.onclick=()=>{tCat=b.dataset.cat;const t=$('#tnew').value;todoView();$('#tnew').value=t;$('#tnew').focus()};
   const inp=$('#tnew');
   $('#tadd').onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;
