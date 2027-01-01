@@ -138,7 +138,24 @@ div.fstrip{cursor:default}
 .tedit{margin:8px 0 18px}.tedit .row{margin-top:10px}.tedit .btn{min-height:44px;padding:8px 20px}.tedit .note{margin:6px 0 0}
 .tnext{display:block;width:100%;background:none;border:0;padding:0;min-height:36px;text-align:left;cursor:pointer;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tnext b{color:var(--ink);font-weight:500}
-.tnote{margin:2px 0 0;color:var(--mut);font-size:14px}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tbar>:first-child{flex:1}
+.tview{flex:none;min-height:36px;padding:4px 14px;border-radius:18px;border:1px solid var(--edge);background:var(--card);font-size:14px;cursor:pointer}
+/* board */
+.kb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 -8px}
+.kcol{background:var(--card);border-radius:16px;padding:10px 6px 8px;min-height:200px}
+.kcol.over{box-shadow:inset 0 0 0 2px var(--acc)}
+.kcol h3{display:flex;justify-content:space-between;margin:0 6px 10px;font:500 14px/1.3 Figtree,sans-serif}.kcol h3 span{color:var(--mut)}
+.kcol p{margin:0 6px;font-size:13px;line-height:1.4;color:var(--mut)}
+.kc{display:block;width:100%;margin-top:6px;padding:10px;min-height:44px;border:1px solid transparent;border-radius:11px;background:var(--bg);text-align:left;font-size:14px;line-height:1.35;cursor:grab;overflow-wrap:break-word;hyphens:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.kc>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+.kcol[data-col=done] .kc{color:var(--mut)}
+.kc.op{border-color:var(--acc)}.kc.lift{opacity:.3}
+.kc.ghost{position:fixed;left:0;top:0;margin:0;z-index:50;pointer-events:none;color:var(--ink);box-shadow:0 10px 24px rgb(0 0 0 / .35)}
+.ksheet{position:sticky;bottom:0;margin:10px -8px 0;padding:14px;background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:0 -6px 20px rgb(0 0 0 / .25)}
+.kx{float:right;width:44px;height:44px;margin:-10px -10px 0 4px;border:0;background:none;color:var(--mut);font-size:24px;line-height:1;cursor:pointer}.ksheet b{display:block;font-weight:500;overflow-wrap:anywhere}.ksheet .chips{margin-top:10px}.ksheet .chip{min-height:40px;padding:6px 14px;font-size:14px;background:var(--bg)}.ksheet .chip.mv{background:var(--ink);color:var(--bg)}
+.due.doing{color:var(--acc)}
+.tnote{margin:0;color:var(--mut);font-size:14px}
 #vTodo .tl{margin-top:10px}
 .ti{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start}
 .ck{width:42px;height:50px;margin-left:-10px;background:none;border:0;cursor:pointer;display:grid;place-items:center;padding:0}
@@ -890,8 +907,45 @@ const tList=c=>db.todo.filter(x=>x.cat===c&&tDue(x)&&(!x.done||tDoneToday(x))).s
 const tAllDone=()=>{const l=tList('study');return l.length>0&&l.every(x=>x.done)};
 const goalLeft=()=>Math.max(0,db.focus.goal-fmin(todayF()));
 const shortDay=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
-const tRow=x=>`<li class="ti${x.done?' dn':''}${tOpen===x.id?' op':''}"><button class="ck" data-ck="${x.id}" aria-label="${x.done?'Mark not done':'Mark done'}" aria-pressed="${!!x.done}"></button><button class="tx" data-op="${x.id}">${esc(x.t)}${x.due&&!x.done&&dayKey(x.due)!==tNow()?`<small class="due">Planned for ${shortDay(x.due)}</small>`:''}</button>
-  ${tOpen!==x.id?'':x.done?`<div class="ta">${x.arch?`<button class="chip" data-ck="${x.id}">Back to to-do</button><button class="chip" data-un="${x.id}">Back to done</button>`:`<button class="chip" data-ar="${x.id}">Archive</button>`}<button class="chip" data-rm="${x.id}">Delete</button></div>`:`<div class="ta">${x.cat==='study'&&!db.fs?`<button class="chip" data-fo="${x.id}">Focus on this</button>`:''}${Object.keys(TCAT).filter(c=>c!==x.cat).map(c=>`<button class="chip" data-mv="${x.id}" data-to="${c}">Move to ${esc(TCAT[c])}</button>`).join('')}${x.cat!=='after'?`<button class="chip" data-sch="${x.id}">Schedule</button>`:''}<button class="chip" data-rm="${x.id}">Delete</button></div>`}</li>`;
+/* board columns: a task is done, being worked on (x.doing), or still to do */
+const TCOL={todo:'To do',doing:'Doing',done:'Done'};
+const tCol=x=>x.done?'done':x.doing?'doing':'todo';
+const tSet=(x,c)=>{const was=x.done,now=Date.now();delete x.arch;delete x.doing;x.done=c==='done'?was||now:null;if(c==='doing')x.doing=now;
+  const fresh=x.done&&!was;if(fresh)tone(x.cat==='study'?660:520,.6,.05);
+  tOpen=null;save();todoView();drawLotus(-1);if(fresh&&x.cat==='study'&&tAllDone())chime()};
+const tDueNote=x=>x.due&&!x.done&&dayKey(x.due)!==tNow()?`<small class="due">Planned for ${shortDay(x.due)}</small>`:'';
+const tActs=x=>(x.done?(x.arch?`<button class="chip" data-ck="${x.id}">Back to to-do</button><button class="chip" data-un="${x.id}">Back to done</button>`:`<button class="chip" data-ar="${x.id}">Archive</button>`)
+  :`${x.cat==='study'&&!db.fs?`<button class="chip" data-fo="${x.id}">Focus on this</button>`:''}${Object.keys(TCAT).filter(c=>c!==x.cat).map(c=>`<button class="chip" data-mv="${x.id}" data-to="${c}">Move to ${esc(TCAT[c])}</button>`).join('')}${x.cat!=='after'?`<button class="chip" data-sch="${x.id}">Schedule</button>`:''}`)
+  +`<button class="chip" data-rm="${x.id}">Delete</button>`;
+const tRow=x=>`<li class="ti${x.done?' dn':''}${tOpen===x.id?' op':''}"><button class="ck" data-ck="${x.id}" aria-label="${x.done?'Mark not done':'Mark done'}" aria-pressed="${!!x.done}"></button><button class="tx" data-op="${x.id}">${esc(x.t)}${tCol(x)==='doing'?'<small class="due doing">Doing</small>':''}${tDueNote(x)}</button>
+  ${tOpen===x.id?`<div class="ta">${tActs(x)}</div>`:''}</li>`;
+const tBoard=l=>{const o=l.find(x=>x.id===tOpen);
+  return `<div class="kb" id="kb">${Object.entries(TCOL).map(([c,n])=>{const k=l.filter(x=>tCol(x)===c);
+    return `<section class="kcol" data-col="${c}" aria-label="${n}"><h3>${n}${k.length?`<span>${k.length}</span>`:''}</h3>${k.map(x=>`<button class="kc${tOpen===x.id?' op':''}" data-op="${x.id}" aria-expanded="${tOpen===x.id}"><span>${esc(x.t)}</span>${tDueNote(x)}</button>`).join('')||(c==='doing'&&l.length?'<p>Hold a task and drag it here</p>':'')}</section>`}).join('')}</div>
+  ${o?`<div class="ksheet"><button class="kx" data-op="${o.id}" aria-label="Close">&times;</button><b>${esc(o.t)}</b><div class="chips">${Object.keys(TCOL).filter(c=>c!==tCol(o)).map(c=>`<button class="chip mv" data-set="${c}">${TCOL[c]}</button>`).join('')}</div><div class="chips">${tActs(o)}</div></div>`:''}`};
+/* drag a card to another column: a mouse drags at once, a finger after a short hold so the page still scrolls */
+let kDrag=null,kSkip=false;
+const kEnd=drop=>{const k=kDrag;if(!k)return;kDrag=null;clearTimeout(k.hold);
+  removeEventListener('pointermove',kMove);removeEventListener('pointerup',kUp);removeEventListener('pointercancel',kStop);
+  if(!k.g)return;k.g.remove();k.el.classList.remove('lift');for(const c of document.querySelectorAll('.kcol.over'))c.classList.remove('over');
+  kSkip=true;setTimeout(()=>{kSkip=false},50);
+  const x=db.todo.find(t=>t.id===k.id);if(drop&&k.col&&x&&k.col!==tCol(x))tSet(x,k.col)};
+const kUp=()=>kEnd(true),kStop=()=>kEnd(false);
+const kLift=()=>{const k=kDrag,b=k.el.getBoundingClientRect();k.g=k.el.cloneNode(true);k.g.classList.add('ghost');k.g.style.width=b.width+'px';k.dx=k.x-b.left;k.dy=k.y-b.top;
+  document.body.append(k.g);k.el.classList.add('lift');kAt(k.x,k.y)};
+const kAt=(x,y)=>{const k=kDrag;k.g.style.transform=`translate(${x-k.dx}px,${y-k.dy}px) rotate(2deg)`;k.col=null;const top=$('#kb').getBoundingClientRect().top-30;
+  for(const c of document.querySelectorAll('.kcol')){const b=c.getBoundingClientRect(),on=y>top&&x>=b.left-4&&x<b.right+4&&!k.col;c.classList.toggle('over',on);if(on)k.col=c.dataset.col}};
+const kMove=e=>{const k=kDrag;if(!k||e.pointerId!==k.p)return;
+  if(!k.g){if(Math.hypot(e.clientX-k.x,e.clientY-k.y)<7)return;if(k.touch){kEnd(false);return}kLift()}
+  kAt(e.clientX,e.clientY)};
+const kBind=()=>{const b=$('#kb');if(!b)return;
+  for(const el of b.querySelectorAll('.kc'))el.onpointerdown=e=>{if(e.button||kDrag)return;
+    kDrag={el,id:el.dataset.op,x:e.clientX,y:e.clientY,p:e.pointerId,touch:e.pointerType!=='mouse'};
+    if(kDrag.touch)kDrag.hold=setTimeout(kLift,260);
+    addEventListener('pointermove',kMove);addEventListener('pointerup',kUp);addEventListener('pointercancel',kStop)};
+  b.addEventListener('touchmove',e=>{if(kDrag&&kDrag.g)e.preventDefault()},{passive:false});
+  b.oncontextmenu=e=>{if(kDrag)e.preventDefault()};
+  b.addEventListener('click',e=>{if(kSkip){e.stopPropagation();e.preventDefault()}},true)};
 /* folded lists under the open one: done on earlier days, and archived. Newest first, grouped by the day each
    task was ticked; unticking puts a task back on its list */
 const tFold={done:false,arch:false},tDays={done:14,arch:14};
@@ -904,14 +958,15 @@ const tAddTo=()=>TADD[tCat]||'Add to '+TCAT[tCat];
 const todoView=()=>{
   const v=$('#vTodo'),left=goalLeft(),l=tList(tCat).filter(x=>!x.arch),past=db.todo.filter(x=>x.cat===tCat&&x.done),fin=past.filter(x=>!x.arch),nw=Date.now(),nx=evOn(nw).find(e=>!e.all&&e.e>nw&&!evDone(e));
   const open=c=>tList(c).filter(x=>!x.done).length;
+  const kb=db.tview==='board',form=`<form class="tnewr" id="tadd"><input type="text" id="tnew" maxlength="140" placeholder="${esc(tAddTo())}" autocomplete="off" enterkeyhint="done" aria-label="${esc(tAddTo())}"><button class="btn" type="submit">Add</button></form>`;
   const sx=$('.tabsh')?$('.tabsh').scrollLeft:0,own=db.lists.find(l=>l.id===tEdit);
   v.innerHTML=`<div class="tabsh" role="group" aria-label="To-do lists">${Object.entries(TCAT).map(([k,n])=>`<button data-cat="${k}" aria-pressed="${tCat===k}"${tCat===k&&!TADD[k]?` aria-label="${esc(n)}: rename or delete this list"`:''}>${esc(n)}${open(k)?`<sup>${open(k)}</sup>`:''}</button>`).join('')}<button class="tplus" id="tplus" aria-label="New list" aria-expanded="${tEdit==='new'}">+</button></div>
   ${tEdit?`<form class="tedit" id="tedit"><input type="text" id="tname" maxlength="24" value="${own?esc(own.n):''}" placeholder="Name the new list" autocomplete="off" enterkeyhint="done" aria-label="List name"><div class="row"><button class="btn" type="submit">${own?'Save':'Create'}</button><button class="btn ghost" type="button" id="tcancel">Cancel</button>${own?'<button class="link" type="button" id="tdrop">Delete list</button>':''}</div>${own?'<p class="note">Deleting a list moves its tasks to Other.</p>':''}</form>`
-    :tCat==='after'?`<p class="tnote">${left>0?`Yours after ${hm(left)} more study`:'Study goal reached. These are yours.'}</p>`
-    :nx?`<button class="tnext" data-go="cal">${nx.s<=nw?`Now, until ${tm(nx.e)}`:tm(nx.s)} &nbsp;<b>${esc(nx.t)}</b></button>`:''}
-  ${l.length?`<ul class="tl">${l.filter(x=>!x.done).map(tRow).join('')}</ul>`:''}
-  <form class="tnewr" id="tadd"><input type="text" id="tnew" maxlength="140" placeholder="${esc(tAddTo())}" autocomplete="off" enterkeyhint="done" aria-label="${esc(tAddTo())}"><button class="btn" type="submit">Add</button></form>
-  ${l.some(x=>x.done)?`<ul class="tl">${l.filter(x=>x.done).map(tRow).join('')}</ul>`:''}
+    :`<div class="tbar">${tCat==='after'?`<p class="tnote">${left>0?`Yours after ${hm(left)} more study`:'Study goal reached. These are yours.'}</p>`
+    :nx?`<button class="tnext" data-go="cal">${nx.s<=nw?`Now, until ${tm(nx.e)}`:tm(nx.s)} &nbsp;<b>${esc(nx.t)}</b></button>`:'<span></span>'}<button class="tview" id="tview">${kb?'List':'Board'}</button></div>`}
+  ${kb?form+tBoard(l):`${l.length?`<ul class="tl">${l.filter(x=>!x.done).map(tRow).join('')}</ul>`:''}
+  ${form}
+  ${l.some(x=>x.done)?`<ul class="tl">${l.filter(x=>x.done).map(tRow).join('')}</ul>`:''}`}
   ${fin.length?`<button class="link tarch" id="tarch">Archive ${fin.length} done</button>`:''}
   ${tBox('done','Done earlier',fin.filter(x=>!tDoneToday(x)))}
   ${tBox('arch','Archived',past.filter(x=>x.arch))}`;
@@ -923,6 +978,9 @@ const todoView=()=>{
   for(const b of v.querySelectorAll('[data-cat]'))b.onclick=()=>{const k=b.dataset.cat,ed=k===tCat&&!TADD[k]&&tEdit!==k;tCat=k;tOpen=null;tEdit=ed?k:null;const t=$('#tnew').value;todoView();$('#tnew').value=t;if(ed)$('#tname').focus()};
   {const h=$('.tabsh'),p=h.getBoundingClientRect(),b=(tEdit==='new'?$('#tplus'):h.querySelector('[aria-pressed=true]')).getBoundingClientRect();h.scrollLeft=sx;
     const l=b.left-p.left-18,r=b.right-p.left+18-p.width;if(l<h.scrollLeft)h.scrollLeft=l;else if(r>h.scrollLeft)h.scrollLeft=r}
+  kBind();
+  if($('#tview'))$('#tview').onclick=()=>{db.tview=kb?'list':'board';tOpen=null;const t=$('#tnew').value;save();todoView();$('#tnew').value=t};
+  for(const b of v.querySelectorAll('[data-set]'))b.onclick=()=>tSet(find(tOpen),b.dataset.set);
   $('#tplus').onclick=()=>{tEdit=tEdit==='new'?null:'new';tOpen=null;todoView();if(tEdit)$('#tname').focus()};
   if(tEdit){
     $('#tcancel').onclick=()=>{tEdit=null;todoView()};
@@ -940,7 +998,7 @@ const todoView=()=>{
     db.todo.push({id:newId(),t,cat:tCat,c:Date.now()});if(db.todo.length>5000)db.todo=db.todo.slice(-5000);
     save();todoView();$('#tnew').focus()};
   const find=id=>db.todo.find(x=>x.id===id);
-  for(const b of v.querySelectorAll('[data-ck]'))b.onclick=()=>{const x=find(b.dataset.ck);x.done=x.done?null:Date.now();delete x.arch;if(x.done)tone(x.cat==='study'?660:520,.6,.05);tOpen=null;save();todoView();drawLotus(-1);if(x.done&&x.cat==='study'&&tAllDone())chime()};
+  for(const b of v.querySelectorAll('[data-ck]'))b.onclick=()=>{const x=find(b.dataset.ck);tSet(x,x.done?'todo':'done')};
   for(const b of v.querySelectorAll('[data-op]'))b.onclick=()=>{tOpen=tOpen===b.dataset.op?null:b.dataset.op;todoView()};
   for(const b of v.querySelectorAll('[data-mv]'))b.onclick=()=>{find(b.dataset.mv).cat=b.dataset.to;tOpen=null;save();todoView();drawLotus(-1)};
   for(const b of v.querySelectorAll('[data-rm]'))b.onclick=()=>{db.todo=db.todo.filter(x=>x.id!==b.dataset.rm);tOpen=null;save();todoView();drawLotus(-1)};
