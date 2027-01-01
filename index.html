@@ -251,12 +251,17 @@ input[type=time],.sync textarea{font:16px Figtree,sans-serif;padding:11px 12px;b
 .per{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .nav{display:flex;align-items:center;gap:8px}.nav b{font-weight:500;min-width:7.5em;text-align:center}
 .nav .chip{width:44px;padding:0;font-size:22px;line-height:1}.nav .chip:disabled{opacity:.3}
-.story p{margin:0;font:400 19px/1.45 Fraunces,Georgia,serif}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.tiles div{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
-.tiles small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.tiles b{font:400 28px/1.1 Fraunces,Georgia,serif;white-space:nowrap}
-.tiles span{font-size:13px;color:var(--mut)}.tiles em{font-style:normal;font-size:12px;color:var(--mut);opacity:.8}
+#vLog .per{gap:6px}#vLog .per .chips{flex-wrap:nowrap;gap:4px}#vLog .per .chip{min-height:40px;padding:6px 12px;font-size:15px}#vLog .per .nav{gap:2px}#vLog .per .nav b{min-width:0;font-size:14px;white-space:nowrap}
+.hero{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:22px}
+.hero b{font:400 clamp(44px,14vw,58px)/1 Fraunces,Georgia,serif;letter-spacing:-.03em}
+.hero span{flex-basis:100%;color:var(--mut);font-size:15px;margin-top:6px}
+.hero em,.facts em{font-style:normal;color:var(--mut);white-space:nowrap}.hero em{font-size:16px}.facts em{font-size:13px}
+.hero .up,.facts .up{color:var(--acc)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--edge)}
+.facts div{display:flex;flex-direction:column;gap:3px}
+.facts b{font:400 28px/1 Fraunces,Georgia,serif}.facts .z b{color:var(--mut);opacity:.6}
+.facts span{font-size:13px;color:var(--mut)}
+.vs{margin:12px 0 0;font-size:12px}
 .dd>div{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.4em 2.4em 4em;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--edge);font-size:14px}
 .dd .hd{color:var(--mut);font-size:12px;padding-top:0}.dd .hd span:nth-child(n+3){text-align:center}
 .dd>div>span:nth-child(n+3){text-align:center}
@@ -1259,7 +1264,10 @@ const agg=(s,e)=>{
   return {s,e,ev,fe,me,ur,day,sub,md,g,wt,mins:fmin(fe),lot:units(fe),sd:Object.keys(day).length,goal:Object.values(day).filter(m=>m>=db.focus.goal).length,
     mm:Math.round(mind(ev).reduce((a,x)=>a+(x.min||0),0)),drop:ur.length?ur.reduce((a,x)=>a+(x.b-x.a),0)/ur.length:0};
 };
-const delta=(a,b,f,unit)=>{const d=a-b;if(!a&&!b)return '';return d===0?`same as ${unit}`:`${d>0?'+':'−'}${f(Math.abs(d))} vs ${unit}`};
+const tasksIn=a=>db.todo.filter(x=>x.done&&x.done>=a.s&&x.done<a.e);
+/* change since the previous period as an arrow and a number; nothing when there is no change */
+const delta=(n,o,f=x=>x)=>{const d=Math.round(n-o);return d?`<em class="${d>0?'up':''}" aria-label="${d>0?'up':'down'} ${f(Math.abs(d))}">${d>0?'▲':'▼'} ${f(Math.abs(d))}</em>`:''};
+/* the sentence version, only used by "Copy as text" */
 const summary=(a,p,last)=>{
   const top=Object.entries(a.sub).sort((x,y)=>y[1]-x[1])[0],out=[];if(last.startsWith('this'))last='at '+last;
   out.push(a.mins?`You studied ${hm(a.mins)} on ${pl(a.sd,'day')}${top&&top[0]!=='Untitled'?`, mostly ${top[0]}`:''}, and grew ${lotN(a.lot)}${a.goal?`. You hit your daily goal ${pl(a.goal,'time')}`:''}.`:'No study logged.');
@@ -1267,7 +1275,7 @@ const summary=(a,p,last)=>{
   out.push(a.g.go||a.g.rest||a.g.skip?`Gym: went ${pl(a.g.go,'time')}${a.g.rest?`, ${pl(a.g.rest,'rest day')}`:''}${a.g.skip?`, missed ${a.g.skip}`:''}.`:'No gym days marked.');
   if(a.wt.length){const f=a.wt[0][1],l=a.wt[a.wt.length-1][1];out.push(a.wt.length>1?`Weight: ${f} → ${l} kg (${wSign(+(l-f).toFixed(1))}).`:`Weight: ${l} kg.`)}
   out.push(a.mm||a.ur.length?`Mindfulness: ${a.mm} min over ${pl(a.md.size,'day')}${a.ur.length?`, ${pl(a.ur.length,'urge')} surfed`:''}.`:'No mindfulness practice.');
-  {const d=db.todo.filter(x=>x.done&&x.done>=a.s&&x.done<a.e),n=d.filter(x=>x.cat==='study').length,o=d.length-n;out.push(d.length?`Tasks: ${n} study${o?`, ${o} other`:''} done.`:'No tasks ticked off.')}
+  {const d=tasksIn(a),n=d.filter(x=>x.cat==='study').length,o=d.length-n;out.push(d.length?`Tasks: ${n} study${o?`, ${o} other`:''} done.`:'No tasks ticked off.')}
   return out.join(' ');
 };
 const SHORT={go:'Went',rest:'Rest',skip:'Missed'};
@@ -1308,12 +1316,9 @@ const logView=()=>{
   $('#vLog').innerHTML=`<h2 class="ttl">History</h2>
   <div class="per"><div class="chips">${[['week','Week'],['month','Month']].map(([k,l])=>`<button class="chip${hp.span===k?' sel':''}" data-sp="${k}">${l}</button>`).join('')}</div>
   <div class="nav"><button class="chip" id="hprev" aria-label="Earlier">&#8249;</button><b>${lab}</b><button class="chip" id="hnext" aria-label="Later"${hp.off===0?' disabled':''}>&#8250;</button></div></div>
-  <div class="sum story"><p>${esc(text)}</p><button class="link" id="hcopy" style="padding:8px 0 0">Copy summary</button></div>
-  <div class="tiles">
-    <div><small>Study</small><b>${a.mins?hm(a.mins):'0'}</b><span>${lotN(a.lot)}</span><em>${delta(a.mins,p.mins,hm,unit)}</em></div>
-    <div><small>Gym</small><b>${a.g.go}</b><span>${pl(a.g.go,'session')}${a.g.rest?`, ${a.g.rest} rest`:''}</span><em>${delta(a.g.go,p.g.go,x=>x,unit)}</em></div>
-    <div><small>Mindful</small><b>${a.mm}<span style="display:inline;font-size:15px"> min</span></b><span>${pl(a.ur.length,'urge')} surfed</span><em>${delta(a.mm,p.mm,x=>x+' min',unit)}</em></div>
-  </div>
+  <div class="hero"><b>${a.mins?hm(a.mins):'0 min'}</b>${delta(a.mins,p.mins,hm)}<span>studied${a.mins?` · ${lotN(a.lot)}`:''}</span></div>
+  <div class="facts">${[['Goal days',a.goal,p.goal],['Gym',a.g.go,p.g.go],['Calm min',a.mm,p.mm],['Tasks',tasksIn(a).length,tasksIn(p).length]].map(([n,v,o])=>`<div${v?'':' class="z"'}><b>${v}</b><span>${n}</span>${delta(v,o)}</div>`).join('')}</div>
+  ${[[a.mins,p.mins],[a.goal,p.goal],[a.g.go,p.g.go],[a.mm,p.mm],[tasksIn(a).length,tasksIn(p).length]].some(([n,o])=>Math.round(n-o))?`<p class="note vs">▲▼ compared with ${unit}</p>`:''}
   <div class="lbl">Day by day</div>${days}
   ${wPer(a,s,e)}
   ${sr.length?`<div class="lbl">Study by subject</div><div class="bars w s">${sr.map(([k,m])=>`<div><span>${esc(k)}</span><s style="width:${m/sm*100}%"></s><em>${hm(m)}</em></div>`).join('')}</div>`:''}
@@ -1326,7 +1331,8 @@ const logView=()=>{
   <li>Lock those apps behind a breath: <button class="link" data-go="block">set up the App blocker</button>. Or, simpler, Shortcuts &rarr; Automation &rarr; <b>App</b> &rarr; <b>Is Opened</b> &rarr; <b>Open URLs</b> with this link, which opens the urge surf every time:<br><code id="u">${esc(url)}</code> <button class="chip" id="cp" style="margin-top:8px">Copy link</button></li>
   <li>Screen Time &rarr; App Limits: 15 minutes a day for Social and News.</li>
   </ol></details>
-  <div class="row"><button class="btn ghost" id="wipe">Erase all history</button></div>`;
+  <button class="link" id="hcopy" style="margin-top:14px">Copy this ${hp.span} as text</button>
+  <div class="row" style="margin-top:8px"><button class="btn ghost" id="wipe">Erase all history</button></div>`;
   $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#cp').textContent='Copied'}catch(e){$('#cp').textContent='Select the link and copy it'}};
   $('#hcopy').onclick=async()=>{try{await navigator.clipboard.writeText(`${lab}: ${text}`);$('#hcopy').textContent='Copied'}catch(e){$('#hcopy').textContent='Could not copy'}};
   for(const b of $('#vLog').querySelectorAll('[data-sp]'))b.onclick=()=>{hp.span=b.dataset.sp;hp.off=0;logView()};
